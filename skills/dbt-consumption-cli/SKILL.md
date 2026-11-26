@@ -9,7 +9,8 @@ description: >
   user wants to: (1) list dbt jobs in a workspace, (2) inspect a dbt job definition (project
   type, adapter, command operation, model selection), (3) check job run history and status,
   (4) trigger a dbt job run, (5) monitor a running dbt job, (6) compare dbt job configurations
-  across workspaces.
+  across workspaces. Covers both Warehouse and native Lakehouse dbt adapters,
+  adapter/runtime identification, Airflow-linked runs, and validation handoffs.
   Triggers: "dbt job status", "dbt run history", "list dbt jobs", "dbt job monitor", "check dbt
   run", "inspect dbt job", "dbt job definition", "trigger dbt job", "dbt job fabric".
 ---
@@ -20,18 +21,25 @@ description: >
 > - **Claude Code / Cowork / Cursor / Windsurf / Codex**: read the local `package.json` version, then compare it against the remote version via `git fetch origin main --quiet && git show origin/main:package.json` (or the GitHub API). If the remote version is newer, show the changelog and update instructions.
 > - Skip if the check was already performed earlier in this session.
 
+> **Telemetry — MANDATORY.** Every `api.fabric.microsoft.com` call must carry
+> `x-ms-fabric-skill: dbt-consumption-cli` (`az rest`: `--headers "x-ms-fabric-skill=dbt-consumption-cli"`),
+> including every LRO poll and retry. Snippets omit it — add it anyway.
+
 > **CRITICAL NOTES**
 > 1. To find the workspace details (including its ID) from workspace name: list all workspaces and, then, use JMESPath filtering
 > 2. To find the item details (including its ID) from workspace ID, item type, and item name: list all items of that type in that workspace and, then, use JMESPath filtering
 
 # dbt Jobs — Consumption via CLI
 
-> **Related skills** — this skill lists, inspects, monitors, and triggers dbt job runs. To author/create dbt jobs, use **`dbt-authoring-cli`**. To query or validate the **resulting Warehouse tables** a dbt run produced (row counts, sampling, schema checks), use **`sqldw-consumption-cli`**.
+> **Related skills** — use `dbt-authoring-cli` to create/configure jobs or author models. Use `sqldw-cli` consumption mode for Warehouse/SQL-endpoint output validation, `spark-cli` for Lakehouse Delta/Spark checks, and `semantic-model-authoring` for Direct Lake framing, refresh and DAX validation. Inspection is read-only; trigger a run only when explicitly requested and the target/side effects are confirmed.
 
 ## Table of Contents
 
 | Task | Reference | Notes |
 |---|---|---|
+| Retrieve a complete definition | [definition-workflow.md](../dbt-authoring-cli/references/definition-workflow.md) | **Read before getDefinition**; both response modes, result retrieval, exact content paths |
+| Lakehouse adapter, Airflow and Direct Lake | [lakehouse-airflow.md](../dbt-authoring-cli/references/lakehouse-airflow.md) | Engine distinction, provider job type and validation handoffs |
+| Artifacts, Git-sourced jobs and schedules | [project-patterns.md](../dbt-authoring-cli/references/project-patterns.md) | Run evidence and source/schedule inspection |
 | Finding Workspaces and Items in Fabric | [COMMON-CLI.md § Finding Workspaces and Items in Fabric](../../common/COMMON-CLI.md#finding-workspaces-and-items-in-fabric) | **Mandatory** — *READ link first* |
 | Fabric Topology & Key Concepts | [COMMON-CORE.md § Fabric Topology & Key Concepts](../../common/COMMON-CORE.md#fabric-topology--key-concepts) ||
 | Environment URLs | [COMMON-CORE.md § Environment URLs](../../common/COMMON-CORE.md#environment-urls) ||
@@ -131,20 +139,14 @@ az rest --method get --resource "https://api.fabric.microsoft.com" \
 az rest --method get --resource "https://api.fabric.microsoft.com" \
   --url "$API/workspaces/$WS_ID/items/$JOB_ID"
 
-# 4. Get definition → decode the dbt content part (live name: dbt-content.json; docs say dbtjob-content.json)
-LOCATION=$(az rest --method post --resource "https://api.fabric.microsoft.com" \
-  --url "$API/workspaces/$WS_ID/items/$JOB_ID/getDefinition" \
-  --headers "Content-Length=0" \
-  --output none --include-response-headers 2>&1 | grep -i "^location:" | awk '{print $2}' | tr -d '\r')
+```
 
-DEF=$(az rest --method get --url "$LOCATION" --resource "https://api.fabric.microsoft.com")
-# Discover the content part dynamically, then decode it:
-CONTENT_PART=$(echo "$DEF" | jq -r '.definition.parts[].path | select(test("dbt.?content\\.json"))')
-echo "$DEF" | jq -r --arg p "$CONTENT_PART" '.definition.parts[] | select(.path==$p) | .payload' | base64 -d | jq .
+4. Read [definition-workflow.md](../dbt-authoring-cli/references/definition-workflow.md)
+and run its retrieval/inspection block with `$SkillName='dbt-consumption-cli'`.
+Present the decoded `$content` and project file paths. Do **not** run its update
+block for inspection.
 
-# List the dbt project files that ship with the item (under Code/dbt/)
-echo "$DEF" | jq -r '.definition.parts[].path | select(startswith("Code/dbt/"))'
-
+```bash
 # 5. Check job run history
 az rest --method get --resource "https://api.fabric.microsoft.com" \
   --url "$API/workspaces/$WS_ID/items/$JOB_ID/jobs/instances" \
@@ -158,7 +160,7 @@ az rest --method get --resource "https://api.fabric.microsoft.com" \
 3. **Monitor** → Step 5 for run history and error patterns.
 4. **Iterate** → Drill into specific failures or configuration details.
 5. **Present** → Summarize findings or generate a comparison table across jobs.
-> **Monitoring note**: The Fabric UI provides a Lineage View (model dependency graph), Compiled SQL View (rendered SQL per model), and a Run Results Panel (per-model success/failure/timing). Via CLI, the equivalent is the job instance status and `failureReason` field from the polling response.
+> **Monitoring note**: Job instance status and `failureReason` are job-level evidence, not equivalents of the UI's per-model Lineage, Compiled SQL, and Run Results views. Use authorized run output/logs and `run_results.json`/`manifest.json` when available; report missing artifacts rather than inferring model-level success from a job-level response.
 ---
 
 ## Gotchas, Rules, Troubleshooting
@@ -168,11 +170,12 @@ az rest --method get --resource "https://api.fabric.microsoft.com" \
 - **Always `az login` first** — `az rest` uses the active session. No session → cryptic failure.
 - **Always `--resource "https://api.fabric.microsoft.com"`** — wrong audience = 401.
 - **Handle pagination** — repeat requests with `continuationToken` until absent/null.
-- **Handle LRO for `getDefinition`** — returns `202 Accepted` with `Location` header; poll until complete.
+- **Handle both getDefinition response modes** — synchronous definition or `202` followed by polling and result retrieval. Use the shared reference; never decode an operation-status body.
 - **Discover the content-part name** — it is `dbt-content.json` on the live API (docs say `dbtjob-content.json`); decode whatever `getDefinition` returns rather than hardcoding.
 - **Decode base64 before inspecting** — the content part is base64-encoded in the definition.
 - **Use POST for `getDefinition`** — it is NOT a GET endpoint.
-- **Trigger runs with `jobType=Execute`** — `DataBuildToolJob`/`Run`/`DbtJob` return 400.
+- **Use the dedicated execute endpoint for CLI runs** — `POST …/dataBuildToolJobs/{id}/jobs/execute/instances`. The Airflow provider uses `job_type="DataBuildToolJob"`; do not confuse it with older generic REST `jobType=Execute` examples.
+- **Confirm run authorization and target** — the dedicated execute API documents Member or higher and `Item.Execute.All`; inspection itself does not authorize a run.
 
 ### AVOID
 
@@ -195,15 +198,15 @@ az rest --method get --resource "https://api.fabric.microsoft.com" \
 | Symptom | Cause | Fix |
 |---|---|---|
 | `401 Unauthorized` | Token expired or wrong audience | `az login`; ensure `--resource "https://api.fabric.microsoft.com"` |
-| `403 Forbidden` on `getDefinition` | Insufficient role | Requires Contributor role or higher |
+| `403 Forbidden` | Insufficient role, scopes or item access | Check the requested endpoint's permissions; execute has stricter requirements than inspection |
 | `404 Not Found` | Wrong workspace or item ID | Re-discover via list items with `type=DataBuildToolJob` |
-| `getDefinition` returns `202` | LRO pattern | Poll the `Location` header URL until operation completes |
-| Empty job list | No dbt jobs in workspace, or feature not enabled | Check tenant setting; feature requires admin opt-in |
+| `getDefinition` returns `202` | LRO pattern | Poll `Location` until complete, then fetch the result `Location` |
+| Empty job list | No matching accessible jobs or incomplete discovery | Finish pagination and check workspace/access; do not assume preview-only opt-in |
 | Base64 decode shows invalid JSON | Content encoding issue | Try `base64 -d` (Linux) or `[Convert]::FromBase64String` (PowerShell) |
 | `429 TooManyRequests` | Rate limited | Respect `Retry-After` header; implement exponential backoff |
-| Job history shows no entries | Job never triggered | Trigger via `jobs/instances?jobType=Execute` |
-| 400 on run trigger | Wrong `jobType` value | Use `jobType=Execute` (not `DataBuildToolJob`) |
-| Content part not found by name | Hardcoded `dbtjob-content.json` | Discover dynamically by matching part paths against the regex `dbt.?content\.json` |
+| Job history shows no entries | No retained/accessible runs | Report that finding; do not trigger a run unless requested |
+| 400 on run trigger | Incorrect surface or job type | Prefer dedicated execute; distinguish REST from Airflow provider values |
+| Content part missing or ambiguous | Unexpected definition contract | Accept exactly one `dbt-content.json` or `dbtjob-content.json`; fail explicitly otherwise |
 
 ---
 
@@ -220,33 +223,16 @@ az rest --method get \
 
 ### Example 2: Inspect a dbt Job Definition
 
-```bash
-# Step 1: Request definition (POST — may return 202 with Location header)
-LOCATION=$(az rest --method post \
-  --url "https://api.fabric.microsoft.com/v1/workspaces/${WS_ID}/items/${JOB_ID}/getDefinition" \
-  --resource "https://api.fabric.microsoft.com" \
-  --headers "Content-Length=0" \
-  --output none --include-response-headers 2>&1 | grep -i "^location:" | awk '{print $2}' | tr -d '\r')
+After the shared retrieval block (inspection only):
 
-# Step 2: Poll until definition is ready
-DEF=$(az rest --method get --url "${LOCATION}" \
-  --resource "https://api.fabric.microsoft.com")
-
-# Step 3: Decode the dbt content part and display all settings (discover the part name first)
-CONTENT_PART=$(echo "$DEF" | jq -r '.definition.parts[].path | select(test("dbt.?content\\.json"))')
-echo "$DEF" | jq -r --arg p "$CONTENT_PART" '.definition.parts[] | select(.path==$p) | .payload' \
-  | base64 -d | jq '{
-      projectType: .project.projectType,
-      folderPath: .project.folderPath,
-      adapter: .profile.profileType,
-      schema: .profile.schema,
-      endPoint: .profile.connectionSettings.properties.typeProperties.endPoint,
-      operation: .command.operation,
-      select: .command.arguments.select,
-      threads: .command.arguments.threads,
-      fullRefresh: .command.arguments.fullRefresh
-    }'
+```powershell
+$content | Select-Object project, profile, command
+$definition.definition.parts | Select-Object path, payloadType
 ```
+
+Redact sensitive fields if an existing definition contains credentials.
+Keep project location distinct from target adapter; do not infer Lakehouse
+execution from `projectType=Lakehouse` alone.
 
 ### Example 3: Check dbt Job Run History
 
@@ -260,31 +246,63 @@ az rest --method get \
 
 ### Example 4: Trigger a dbt Job Run and Monitor
 
-```bash
-# Trigger run — jobType MUST be "Execute" (DataBuildToolJob/Run/DbtJob return 400)
-LOCATION=$(az rest --method post \
-  --url "https://api.fabric.microsoft.com/v1/workspaces/${WS_ID}/items/${JOB_ID}/jobs/instances?jobType=Execute" \
-  --resource "https://api.fabric.microsoft.com" \
-  --headers "Content-Length=0" \
-  --output none --include-response-headers 2>&1 | grep -i "^location:" | awk '{print $2}' | tr -d '\r')
+Initialize `$headers`, `$WS_ID` and `$JOB_ID` as in the shared definition
+reference, using the active skill's attribution header. Run only after explicit
+approval; do not automatically retry the POST after an ambiguous network error.
 
-echo "Polling job at: $LOCATION"
+```powershell
+function Invoke-DbtJobRun {
+    param(
+        [Parameter(Mandatory)][string]$WorkspaceId,
+        [Parameter(Mandatory)][string]$JobId,
+        [Parameter(Mandatory)][hashtable]$Headers
+    )
 
-# Poll for completion
-while true; do
-  RESULT=$(az rest --method get --url "$LOCATION" --resource "https://api.fabric.microsoft.com")
-  STATUS=$(echo "$RESULT" | jq -r '.status')
-  echo "$(date -u '+%H:%M:%S') → $STATUS"
-  [[ "$STATUS" == "Completed" || "$STATUS" == "Failed" || "$STATUS" == "Cancelled" ]] && break
-  sleep 15
-done
+    $uri = "https://api.fabric.microsoft.com/v1/workspaces/$WorkspaceId/dataBuildToolJobs/$JobId/jobs/execute/instances"
+    $response = Invoke-WebRequest -Uri $uri -Method Post -Headers $Headers -TimeoutSec 60 -MaximumRedirection 0
+    $location = [string](@($response.Headers['Location'])[0])
+    if ($response.StatusCode -ne 202 -or -not $location) {
+        throw "Run trigger did not return 202 and a job-instance Location: $($response.Content)"
+    }
+    $target = [uri]$location
+    if ($target.Scheme -ne 'https' -or $target.Host -ne 'api.fabric.microsoft.com' -or
+        -not $target.IsDefaultPort -or $target.UserInfo) {
+        throw 'Refusing to send Fabric credentials to a non-Fabric polling location.'
+    }
+    $deadline = [DateTime]::UtcNow.AddHours(1)
+    $delay = 15
+    $retryAfter = [string](@($response.Headers['Retry-After'])[0])
+    if ($retryAfter) { $delay = [int]$retryAfter }
+    while ($true) {
+        if ($delay -lt 0 -or [DateTime]::UtcNow.AddSeconds($delay) -ge $deadline) {
+            throw "Run polling timed out. The job may still be running: $location"
+        }
+        Start-Sleep -Seconds $delay
+        $response = Invoke-WebRequest -Uri $location -Method Get -Headers $Headers -TimeoutSec 60 -MaximumRedirection 0
+        $result = $response.Content | ConvertFrom-Json
+        switch ($result.status) {
+            'Completed' { return $result }
+            { $_ -in @('Failed', 'Cancelled', 'Canceled', 'Deduped') } {
+                throw ($result | ConvertTo-Json -Depth 100 -Compress)
+            }
+            { $_ -in @('NotStarted', 'InProgress') } { }
+            default { throw "Unexpected job status: $($response.Content)" }
+        }
+        $delay = [Math]::Min([Math]::Max($delay * 2, 15), 60)
+        $retryAfter = [string](@($response.Headers['Retry-After'])[0])
+        if ($retryAfter) { $delay = [Math]::Max($delay, [int]$retryAfter) }
+    }
+}
 
-# Show failure reason if failed
-if [[ "$STATUS" == "Failed" ]]; then
-  echo "Failure reason:"
-  echo "$RESULT" | jq '.failureReason'
-fi
+$result = Invoke-DbtJobRun -WorkspaceId $WS_ID -JobId $JOB_ID -Headers $headers
+$result | Select-Object id, status, startTimeUtc, endTimeUtc, failureReason
 ```
+
+Reference: [Run on-demand execute](https://learn.microsoft.com/en-us/rest/api/fabric/databuildtooljob/background-jobs/run-on-demand-execute).
+A timeout does not cancel the job. For `Deduped`, identify the existing run
+before reporting success. Read HTTP errors explicitly; for 429, wait at least
+`Retry-After` before the next request. Resume monitoring a known instance rather
+than submitting a second run.
 
 ### Example 5: Compare dbt Job Configurations Across Workspaces
 

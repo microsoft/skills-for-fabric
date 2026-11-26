@@ -4,7 +4,9 @@ description: >
   Create, update, delete, and run Fabric dbt jobs (DataBuildToolJob) via CLI (az rest / curl).
   Uses az rest against the Fabric REST API to manage dbt job definitions containing project settings,
   profile (adapter type, schema, connection), and command (operation, model selection, arguments).
-  Supports Fabric Warehouse, Snowflake, PostgreSQL, and Azure SQL Server adapters. Use when the
+  Supports Fabric Warehouse (dbt-fabric), Fabric Lakehouse (dbt-fabricspark), Snowflake,
+  PostgreSQL, and Azure SQL adapters. Includes SQL model authoring, tests, adapter-aware
+  incremental design, native scheduling, and Airflow orchestration. Use when the
   user wants to: (1) create a new dbt job in a Fabric workspace, (2) update dbt job settings
   (project type, profile adapter, command operation), (3) trigger a dbt job run, (4) connect a
   dbt job to a Fabric Warehouse or external database via connection ID, (5) manage dbt job
@@ -19,18 +21,25 @@ description: >
 > - **Claude Code / Cowork / Cursor / Windsurf / Codex**: read the local `package.json` version, then compare it against the remote version via `git fetch origin main --quiet && git show origin/main:package.json` (or the GitHub API). If the remote version is newer, show the changelog and update instructions.
 > - Skip if the check was already performed earlier in this session.
 
+> **Telemetry — MANDATORY.** Every `api.fabric.microsoft.com` call must carry
+> `x-ms-fabric-skill: dbt-authoring-cli` (`az rest`: `--headers "x-ms-fabric-skill=dbt-authoring-cli"`),
+> including every LRO poll and retry. Snippets omit it — add it anyway.
+
 > **CRITICAL NOTES**
 > 1. To find the workspace details (including its ID) from workspace name: list all workspaces and, then, use JMESPath filtering
 > 2. To find the item details (including its ID) from workspace ID, item type, and item name: list all items of that type in that workspace and, then, use JMESPath filtering
 
 # dbt Jobs — Authoring via CLI
 
-> **When to use this skill vs. alternatives** — use dbt (DataBuildToolJob) for **versioned, multi-model SQL transformations** into a Fabric Warehouse, with lineage, dependency ordering, and built-in tests. For ad-hoc DDL/DML, ingestion (`COPY INTO`), and one-off warehouse operations, prefer the **`sqldw-authoring-cli`** skill (raw `sqlcmd` T-SQL). For Lakehouse/PySpark/Delta transformations, prefer the **`spark-authoring-cli`** skill. For an end-to-end Bronze→Silver→Gold build, see the **`e2e-medallion-architecture`** skill, which can orchestrate dbt or Spark per layer.
+> **When to use this skill vs. alternatives** — use dbt for versioned SQL models, dependency ordering, and tests in a Warehouse (`dbt-fabric`, T-SQL) or Lakehouse (`dbt-fabricspark`, Spark SQL/Delta). For ad-hoc Warehouse DDL/DML and `COPY INTO`, use `sqldw-cli` authoring mode. For PySpark/custom notebooks and MLVs, use `spark-cli`. For cross-layer architecture, use `e2e-medallion-architecture`; for Direct Lake model creation and refresh, use `semantic-model-authoring`.
 
 ## Table of Contents
 
 | Task | Reference | Notes |
 |---|---|---|
+| Complete definition retrieval and safe updates | [definition-workflow.md](references/definition-workflow.md) | **Read before definition operations**; synchronous/async results, exact content paths, preservation, readback |
+| Native Lakehouse dbt and Airflow | [lakehouse-airflow.md](references/lakehouse-airflow.md) | Engine selection, managed runtime, generic project/DAG, Direct Lake handoff |
+| Models, tests, incremental design and source control | [project-patterns.md](references/project-patterns.md) | Adapter-aware authoring, idempotence, Git-sourced jobs and native scheduling |
 | Finding Workspaces and Items in Fabric | [COMMON-CLI.md § Finding Workspaces and Items in Fabric](../../common/COMMON-CLI.md#finding-workspaces-and-items-in-fabric) | **Mandatory** — *READ link first* |
 | Fabric Topology & Key Concepts | [COMMON-CORE.md § Fabric Topology & Key Concepts](../../common/COMMON-CORE.md#fabric-topology--key-concepts) ||
 | Environment URLs | [COMMON-CORE.md § Environment URLs](../../common/COMMON-CORE.md#environment-urls) ||
@@ -78,7 +87,7 @@ A dbt job is a `DataBuildToolJob` item. Its definition contains:
 2. **The dbt project files** themselves (`dbt_project.yml`, `models/`, `macros/`, …), stored under `Code/dbt/` and surfaced as definition parts `Code/dbt/...`.
 3. **`.platform`** — common item metadata.
 
-> ⚠️ **VERIFIED PART NAME** — The official docs list the content part as `dbtjob-content.json`, but the **live Fabric API uses `dbt-content.json`** (this is the name returned by `getDefinition` and auto-seeded when you create the item). **Always discover the actual part name with `getDefinition` first; never hardcode it.** Examples below read the path dynamically.
+> **Content-part compatibility** — the original implementation returned `dbt-content.json`; the public definition contract lists `dbtjob-content.json`. Discover the current item's path via `getDefinition` and require exactly one recognized part. Never silently substitute a name or assume the observed spelling is universal.
 
 ### Content part schema (`dbt-content.json`)
 
@@ -117,14 +126,16 @@ A dbt job is a `DataBuildToolJob` item. Its definition contains:
 }
 ```
 
-> ⚠️ **VERIFIED CONNECTION SHAPE (Fabric Warehouse)** — The docs show a *flat* shape
+> **Observed Warehouse connection shape** — the original implementation used the
+> nested shape above. The public docs show a *flat* shape
 > (`connectionSettings.type` + `connectionSettings.properties.workspaceId`). That shape
-> **fails at runtime** with `The data source type is not supported`. The shape that
-> actually works nests the connection like a Fabric linked service:
+> failed in the original verification with `The data source type is not supported`.
+> Preserve a working saved definition instead of assuming every current runtime
+> rejects the public contract. The observed nested shape uses:
 > `connectionSettings.name` + `connectionSettings.properties.type` +
 > `connectionSettings.properties.typeProperties.{workspaceId, artifactId, endPoint}`.
 > The `endPoint` (the warehouse `…datawarehouse.fabric.microsoft.com` FQDN) is the key
-> missing piece — include it. Get the FQDN from the warehouse item's
+> connection endpoint — retain it. Get the FQDN from the warehouse item's
 > `properties.connectionString`.
 
 - `project.folderPath` is the dbt project folder **relative to the item's `Code/` folder**, so `"dbt"` means the project lives at `Code/dbt/`.
@@ -137,9 +148,13 @@ A dbt job is a `DataBuildToolJob` item. Its definition contains:
 | Fabric Warehouse | `DataWarehouse` | `connectionSettings` with the nested `properties.typeProperties` shape above (workspaceId + artifactId + endPoint) |
 | Snowflake | `Snowflake` | `externalReferences.connection` (connection GUID) |
 | PostgreSQL | `PostgreSql` | `externalReferences.connection` (connection GUID) |
-| Azure SQL Server | `AzureSql` | `externalReferences.connection` (connection GUID) |
+| Azure SQL Database | Preserve the saved `profileType` | `externalReferences.connection` (connection GUID) |
 
-For non-Fabric adapters, replace `connectionSettings` with:
+For non-Fabric adapters, use a configured Fabric connection. Preserve the
+adapter's exact `profileType` from a saved definition; UI labels and adapter
+package names are not necessarily REST enum values.
+
+For external connection binding, replace `connectionSettings` with:
 
 ```json
 "externalReferences": { "connection": "<connection GUID>" }
@@ -179,8 +194,15 @@ Code/dbt/
 ```
 
 - `dbt_project.yml` — the `profile:` value here is cosmetic for Fabric (the real connection comes from `dbt-content.json`); set `name:` to match the top key under `models:`.
-- Each `.sql` file under `models/` is one model; subfolders map to schema paths unless overridden.
+- Each `.sql` file under `models/` is one model; configure schemas explicitly and verify the adapter's schema naming behavior rather than inferring it from subfolders.
 - `sources.yml` — add a `database: <OtherDatabase>` to a source to emit cross-database 3-part names `[Other].[schema].[table]` (see [Cross-Workspace & Cross-Database](#cross-workspace--cross-database)).
+
+Fabric Lakehouse targets are also supported. Read [lakehouse-airflow.md](references/lakehouse-airflow.md)
+before configuring one. `project.projectType=Lakehouse` locates project files;
+it does **not** select the `dbt-fabricspark` transformation engine.
+dbt jobs are generally available according to the current feature overview;
+some REST articles still label their endpoint Preview. Do not require a
+preview-only tenant toggle for all current jobs.
 
 ---
 
@@ -230,75 +252,19 @@ RESOURCE="https://api.fabric.microsoft.com"
 1. **Discover** → List workspaces/items, get the warehouse FQDN, `getDefinition` to read the current content part (and its real path).
 2. **Formulate** → Write the dbt project files locally and build the content part (`project`, `profile`, `command`).
 3. **Execute** → Create the item (dedicated endpoint), upload project files to `Code/dbt/`, then `updateDefinition` with **all** parts.
-4. **Verify** → Trigger the run (`jobType=Execute`) and poll until `Completed`; inspect `failureReason` on failure.
+4. **Verify** → Use the dedicated execute endpoint and wait for the job's terminal state; inspect `failureReason` on failure and validate target tables/tests.
 
-```bash
-# 1. CREATE the item — use the dedicated dataBuildToolJobs endpoint (body = name + description).
-#    NOTE: POST /items with a full definition often returns InvalidDefinitionFormat for dbt — use this instead.
-JOB_ID=$(az rest --method post \
-  --resource "$RESOURCE" \
-  --url "$API/workspaces/$WS_ID/dataBuildToolJobs" \
-  --headers "Content-Type=application/json" \
-  --body '{"displayName":"MyDbtJob","description":"SilverLake -> Gold warehouse"}' \
-  --query "id" -o tsv)
+Before any create, update, delete, run or schedule change, confirm the resolved
+workspace/job, target adapter/schema, changed parts and expected side effects.
+Never treat an inspection request as permission to run transformations.
 
-# 2. DISCOVER the warehouse FQDN (endPoint) and the live content-part name.
-WH_FQDN=$(az rest --method get --resource "$RESOURCE" \
-  --url "$API/workspaces/$WS_ID/items/$WH_ID" \
-  --query "properties.connectionString" -o tsv)
-
-LOCATION=$(az rest --method post --resource "$RESOURCE" \
-  --url "$API/workspaces/$WS_ID/items/$JOB_ID/getDefinition" \
-  --headers "Content-Length=0" \
-  --output none --include-response-headers 2>&1 | grep -i "^location:" | awk '{print $2}' | tr -d '\r')
-DEF=$(az rest --method get --url "$LOCATION" --resource "$RESOURCE")
-# Live API names this "dbt-content.json" (docs say "dbtjob-content.json") — read it, don't assume:
-CONTENT_PART=$(echo "$DEF" | jq -r '.definition.parts[].path | select(test("dbt.?content\\.json"))')
-echo "content part = $CONTENT_PART"
-
-# 3. UPLOAD the dbt project files to OneLake under Code/dbt/ (see "Uploading Project Files" section).
-
-# 4. FORMULATE the content part (verified Warehouse connection shape — note properties.typeProperties + endPoint).
-cat > dbt-content.json <<EOF
-{
-  "project": { "projectType": "OneLake", "folderPath": "dbt" },
-  "profile": {
-    "profileType": "DataWarehouse",
-    "schema": "gold",
-    "connectionSettings": {
-      "name": "MyWarehouse",
-      "properties": {
-        "type": "DataWarehouse",
-        "typeProperties": {
-          "workspaceId": "$WS_ID",
-          "artifactId": "$WH_ID",
-          "endPoint": "$WH_FQDN"
-        }
-      }
-    }
-  },
-  "command": { "operation": "build", "arguments": { "exclude": "", "threads": 4 } }
-}
-EOF
-
-# 5. EXECUTE updateDefinition — resend EVERY part (content + all Code/dbt/* files + .platform),
-#    otherwise updateDefinition drops the model files. See build_parts() in the Examples section.
-
-# 6. VERIFY — trigger the run. jobType MUST be "Execute" (DataBuildToolJob/Run/DbtJob all 400).
-LOCATION=$(az rest --method post --resource "$RESOURCE" \
-  --url "$API/workspaces/$WS_ID/items/$JOB_ID/jobs/instances?jobType=Execute" \
-  --headers "Content-Length=0" \
-  --output none --include-response-headers 2>&1 | grep -i "^location:" | awk '{print $2}' | tr -d '\r')
-
-while true; do
-  RESULT=$(az rest --method get --url "$LOCATION" --resource "$RESOURCE")
-  STATUS=$(echo "$RESULT" | jq -r '.status')
-  echo "$(date -u '+%H:%M:%S') Status: $STATUS"
-  [[ "$STATUS" == "Completed" || "$STATUS" == "Failed" || "$STATUS" == "Cancelled" ]] && break
-  sleep 15
-done
-[[ "$STATUS" == "Failed" ]] && echo "$RESULT" | jq '.failureReason'
-```
+Follow Examples 1, 3 and 4 in sequence. Retrieve the complete definition using
+[definition-workflow.md](references/definition-workflow.md), retain the exact
+content-part path and all existing fields, then edit only approved profile,
+project and command settings. `az rest` does not provide response-header
+capture; use the PowerShell response headers in that reference instead.
+For an asynchronous create, retrieve its LRO result and actual item ID before
+attempting definition or file operations.
 
 ---
 
@@ -310,15 +276,19 @@ OneLake DFS API (token audience **`https://storage.azure.com`**), then register 
 ```bash
 # Storage-scoped token for OneLake DFS (different audience than the control plane!)
 STG_TOKEN=$(az account get-access-token --resource "https://storage.azure.com" --query accessToken -o tsv)
+[[ -n "$STG_TOKEN" ]] || { echo "Storage token acquisition failed" >&2; exit 1; }
 ONELAKE="https://onelake.dfs.fabric.microsoft.com"
 
 upload_file() {  # $1 = local path, $2 = relative path under Code/dbt/
   local rel="$2"
   local url="$ONELAKE/$WS_ID/$JOB_ID/Code/dbt/$rel"
   local len; len=$(wc -c < "$1")
-  curl -s -X PUT   -H "Authorization: Bearer $STG_TOKEN" "$url?resource=file" >/dev/null
-  curl -s -X PATCH -H "Authorization: Bearer $STG_TOKEN" --data-binary "@$1" "$url?action=append&position=0" >/dev/null
-  curl -s -X PATCH -H "Authorization: Bearer $STG_TOKEN" "$url?action=flush&position=$len" >/dev/null
+  curl --fail-with-body -sS -X PUT -H "Authorization: Bearer $STG_TOKEN" \
+    -H "x-ms-version: 2021-06-08" "$url?resource=file" || return
+  curl --fail-with-body -sS -X PATCH -H "Authorization: Bearer $STG_TOKEN" \
+    -H "x-ms-version: 2021-06-08" --data-binary "@$1" "$url?action=append&position=0" || return
+  curl --fail-with-body -sS -X PATCH -H "Authorization: Bearer $STG_TOKEN" \
+    -H "x-ms-version: 2021-06-08" "$url?action=flush&position=$len" || return
   echo "uploaded Code/dbt/$rel ($len bytes)"
 }
 
@@ -360,7 +330,7 @@ Fabric Data Warehouse has a reduced T-SQL surface. dbt `table` materialization r
 - **No `nvarchar`** — functions like `DATENAME()` (and `CONCAT()` over Unicode inputs) emit `nvarchar`, which the warehouse rejects (`The data type 'nvarchar(N)' … is not supported in this edition of SQL Server`). Wrap them: `CAST(DATENAME(MONTH, d) AS VARCHAR(20))`.
 - **Computed source columns may not exist** — e.g. AdventureWorks `SalesOrderNumber`, `TotalDue`, `LineTotal` are computed columns that are often absent in the raw landed table. Verify with `sys.columns` and derive them in SQL (`CONCAT('SO', SalesOrderID)`, `SubTotal + TaxAmt + Freight`).
 - **Validate before running** — a quick `sqlcmd -S <fqdn> -d <db> -G -Q "SELECT TOP 1 …"` against the source confirms column names and types and avoids a failed dbt run.
-- Adapter facts: **dbt-fabric** (Fabric Warehouse adapter), dbt Core 1.9 / dbt-fabric 1.9.0, Python 3.12, **Microsoft Entra OAuth** — the run authenticates as the job's identity, so no password is stored.
+- Adapter facts: **dbt-fabric** targets Warehouse; **dbt-fabricspark** targets Lakehouse. Read the current [runtime matrix](https://learn.microsoft.com/en-us/fabric/data-factory/dbt-job-overview#supported-adapters-and-runtime), not the older Core 1.9 assumptions. Fabric adapters use Microsoft Entra OAuth; keep credentials in authorized Fabric connections, never in project files.
 
 ---
 
@@ -371,20 +341,20 @@ Fabric Data Warehouse has a reduced T-SQL surface. dbt `table` materialization r
 - **`az login` first** — all `az rest` calls use the active session. No session → 401.
 - **Always `--resource "https://api.fabric.microsoft.com"`** — wrong audience = 401.
 - **Discover the content-part name via `getDefinition`** — it is `dbt-content.json` on the live API (docs say `dbtjob-content.json`). Never hardcode.
-- **Use the verified Warehouse connection shape** — `connectionSettings.properties.{type, typeProperties:{workspaceId, artifactId, endPoint}}`. Omitting `endPoint` / using the flat doc shape → `data source type is not supported`.
+- **Preserve working connection fields** — the original Warehouse implementation used nested `properties.typeProperties` with `endPoint`; current public docs also show a flat contract. Inspect the saved definition and service error before changing a connection shape.
 - **Create the item via `POST …/dataBuildToolJobs`** (body = `displayName` + `description`). The generic `/items` create with a full definition can return `InvalidDefinitionFormat`.
-- **Trigger runs with `jobType=Execute`** — `DataBuildToolJob`/`Run`/`DbtJob` return 400. (`POST …/dataBuildToolJobs/{id}/jobs/execute/instances` also works.)
+- **Prefer the dedicated run endpoint** — `POST …/dataBuildToolJobs/{id}/jobs/execute/instances`. Older generic REST examples used `jobType=Execute`; the Airflow provider supports `job_type="DataBuildToolJob"`. Do not conflate these surfaces or blindly retry alternate job types.
 - **Resend ALL parts in `updateDefinition`** — sending only the content part silently drops the `Code/dbt/*` model files. Read-modify-write, preserving `.platform`.
 - **Base64-encode every part** — REST API expects `payloadType: "InlineBase64"`.
 - **Handle LRO polling** — `getDefinition`, `updateDefinition`, and job execution return 202; poll via `Location` header.
-- **Enable dbt jobs preview in Fabric tenant settings** — the feature requires admin opt-in under Tenant Settings → dbt jobs (preview).
+- **Check current access requirements** — job authoring requires Contributor or higher; the dedicated execute API currently documents Member or higher and `Item.Execute.All`. Check endpoint-specific identity/scopes and target permissions before automating.
 - **Use `externalReferences.connection` for non-Fabric adapters** (Snowflake, PostgreSQL, AzureSQL).
-- **Contributor role or higher required** — in the workspace and on the target Warehouse (and read access on cross-database sources).
+- **Never store passwords, tokens or PATs in definitions or project files** — bind authorized connections by GUID; keep local profile credentials in environment variables or a secret store.
 
 ### AVOID
 
 - **Hardcoded GUIDs or the content-part name** — discover both via REST API.
-- **The flat doc connection shape** for Fabric Warehouse — it fails at runtime; use the nested `typeProperties` + `endPoint` shape.
+- **Blindly rewriting a saved connection shape** — the observed Warehouse template is not evidence that every current runtime rejects the documented flat contract.
 - **Partial `updateDefinition`** — always resend the full part list, or model files disappear.
 - **`nvarchar`-producing expressions in warehouse models** — `CAST(... AS VARCHAR(n))`.
 - **Skipping base64 encoding** — payloads will be rejected.
@@ -404,7 +374,7 @@ Fabric Data Warehouse has a reduced T-SQL surface. dbt `table` materialization r
 - **`{{ ref() }}` between models, `{{ source() }}` for raw inputs** — let dbt order the DAG; cross-DB reads via source `database:`.
 - **Staged model layout** (`staging/`→`marts/` or `bronze/`→`silver/`→`gold/`) — aligns with medallion architecture.
 - **`selectorName` or `select`/`exclude`** for targeted runs during development.
-- **`sqldw-authoring-cli` for non-dbt warehouse work, `spark-authoring-cli` for Lakehouse transformations** — don't force ad-hoc DDL/ingestion or PySpark logic into dbt models; reach for the matching skill instead.
+- **`sqldw-cli` for non-dbt Warehouse work, `spark-cli` for PySpark/custom notebook work** — native Lakehouse dbt is also supported; select the correct adapter instead of routing all Delta transformations away from dbt.
 
 ### TROUBLESHOOTING
 
@@ -414,14 +384,14 @@ Fabric Data Warehouse has a reduced T-SQL surface. dbt `table` materialization r
 | 403 Forbidden on create/update | Insufficient workspace role | Requires Contributor or higher |
 | 404 on getDefinition | Wrong workspace or item ID | Re-discover via list items with `type=DataBuildToolJob` |
 | `InvalidDefinitionFormat` on create | Created via `/items` with full definition | Create with `POST …/dataBuildToolJobs` (name + description), then `updateDefinition` |
-| 400 on run trigger | Wrong `jobType` | Use `jobType=Execute` (not `DataBuildToolJob`) |
-| Run fails: `The data source type is not supported` | Flat doc connection shape / missing `endPoint` | Use nested `properties.typeProperties` with `workspaceId`+`artifactId`+`endPoint` |
+| 400 on run trigger | Incorrect surface or job type | Prefer the dedicated execute endpoint; distinguish REST `Execute` from Airflow `DataBuildToolJob` |
+| Run fails: `The data source type is not supported` | Adapter or connection shape mismatch | Compare with a working configured definition; the original Warehouse run required nested `typeProperties` and `endPoint` |
 | Run fails: `nvarchar(N) … not supported` | Warehouse rejects nvarchar from `DATENAME`/`CONCAT` | `CAST(... AS VARCHAR(n))` |
 | Run fails: `Invalid column name '…'` | Computed source column absent (e.g. SalesOrderNumber) | Verify with `sys.columns`; derive the value in SQL |
 | Model files vanished after edit | Partial `updateDefinition` | Resend every part (content + all `Code/dbt/*` + `.platform`) |
 | Run fails: "dbt project not found" | Wrong `folderPath` or missing files | `folderPath` is relative to `Code/`; ensure files exist under `Code/dbt/` |
 | Run fails: "connection not found" | Invalid `artifactId`/`connection` GUID | Re-discover Warehouse ID or Fabric connection GUID |
-| 400 on create: feature not enabled | dbt jobs preview not enabled | Admin enables under Tenant Settings → dbt jobs (preview) |
+| Access or feature error on create | Tenant/capacity or endpoint-specific access issue | Read the service error and current requirements; do not assume a universal preview opt-in |
 | `429 TooManyRequests` | Rate limited | Respect `Retry-After`; exponential backoff |
 
 ---
@@ -446,39 +416,22 @@ JOB_ID=$(az rest --method post --resource "$RESOURCE" \
   --headers "Content-Type=application/json" \
   --body '{"displayName":"MyDbtJob","description":"Silver -> Gold warehouse"}' \
   --query "id" -o tsv)
+[[ -n "$JOB_ID" ]] || { echo "No item ID returned; complete the create LRO before continuing" >&2; exit 1; }
 
 # 2. Discover the warehouse FQDN (the endPoint value).
 WH_FQDN=$(az rest --method get --resource "$RESOURCE" \
-  --url "$API/workspaces/$WS_ID/items/$WH_ID" \
+  --url "$API/workspaces/$WS_ID/warehouses/$WH_ID" \
   --query "properties.connectionString" -o tsv)
-
-# 3. Upload project files to Code/dbt/ (see "Uploading Project Files to OneLake").
-
-# 4. Build the content part (verified nested Warehouse connection shape).
-cat > dbt-content.json <<EOF
-{
-  "project": { "projectType": "OneLake", "folderPath": "dbt" },
-  "profile": {
-    "profileType": "DataWarehouse",
-    "schema": "gold",
-    "connectionSettings": {
-      "name": "MyWarehouse",
-      "properties": {
-        "type": "DataWarehouse",
-        "typeProperties": {
-          "workspaceId": "$WS_ID",
-          "artifactId": "$WH_ID",
-          "endPoint": "$WH_FQDN"
-        }
-      }
-    }
-  },
-  "command": { "operation": "build", "arguments": { "exclude": "", "threads": 4 } }
-}
-EOF
-
-# 5. updateDefinition with ALL parts — see build_and_update() in Example 3.
+[[ -n "$WH_FQDN" ]] || { echo "Warehouse endpoint discovery failed" >&2; exit 1; }
 ```
+
+Retrieve the new item's definition. For a new Warehouse job, configure its
+profile with the selected Warehouse ID, workspace ID, endpoint and schema,
+using the observed content-schema example or a working saved template.
+Preserve other seeded project/profile fields. Set `project.folderPath` to the
+intended in-item project location and the command to the approved selection.
+Deploy the project and content together with Example 3, then run Example 4.
+For an existing job, do not replace its whole profile with new-job defaults.
 
 ### Example 2: Create a dbt Job (Snowflake / PostgreSQL / Azure SQL adapter)
 
@@ -498,83 +451,42 @@ cat > dbt-content.json <<EOF
   "command": { "operation": "build", "arguments": { "fullRefresh": true, "failFast": true, "threads": 8 } }
 }
 EOF
-# Then upload project files + updateDefinition as in Example 1/3.
+# This is a proposed configuration, not a full replacement definition.
 ```
 
-### Example 3: updateDefinition with ALL parts (the safe read-modify-write)
+Apply only the approved settings to the retrieved content, preserve unknown
+fields and project connection settings, and deploy/read back via Example 3.
+Full refresh is a deliberate rebuild here, never a default troubleshooting step.
 
-`updateDefinition` **replaces** the part list, so you must resend the content part, every
-`Code/dbt/*` file, and `.platform` together. This helper rebuilds the full payload from the
-local project folder.
+### Example 3: updateDefinition with ALL parts (safe read-modify-write)
 
-```bash
-build_and_update() {
-  local local_root="./dbt"        # local folder mirroring Code/dbt/
-  local parts="[]"
-
-  add_part() {  # $1 = part path, $2 = local file
-    local b64; b64=$(base64 -w0 < "$2")
-    parts=$(echo "$parts" | jq --arg p "$1" --arg pl "$b64" \
-      '. + [{path:$p, payload:$pl, payloadType:"InlineBase64"}]')
-  }
-
-  # content part — discover the live name (dbt-content.json), fall back if absent
-  add_part "dbt-content.json" "dbt-content.json"
-
-  # every project file under Code/dbt/
-  while IFS= read -r f; do
-    rel="${f#"$local_root"/}"
-    add_part "Code/dbt/$rel" "$f"
-  done < <(find "$local_root" -type f)
-
-  # preserve .platform from the current definition
-  LOCATION=$(az rest --method post --resource "$RESOURCE" \
-    --url "$API/workspaces/$WS_ID/items/$JOB_ID/getDefinition" \
-    --headers "Content-Length=0" \
-    --output none --include-response-headers 2>&1 | grep -i "^location:" | awk '{print $2}' | tr -d '\r')
-  PLATFORM=$(az rest --method get --url "$LOCATION" --resource "$RESOURCE" \
-    | jq -r '.definition.parts[] | select(.path==".platform") | .payload')
-  [ -n "$PLATFORM" ] && parts=$(echo "$parts" | jq --arg pl "$PLATFORM" \
-    '. + [{path:".platform", payload:$pl, payloadType:"InlineBase64"}]')
-
-  az rest --method post --resource "$RESOURCE" \
-    --url "$API/workspaces/$WS_ID/items/$JOB_ID/updateDefinition" \
-    --headers "Content-Type=application/json" \
-    --body "$(jq -n --argjson parts "$parts" '{definition:{parts:$parts}}')"
-}
-
-build_and_update
-```
+Read and execute [definition-workflow.md](references/definition-workflow.md).
+Its PowerShell example handles both definition response modes, checks for
+exactly one content part, modifies the retrieved content, preserves **every
+existing part**, overlays only intended local files, polls the update and
+reads back the saved payloads. This is not a rebuild from an incomplete local
+folder. Retain remote-only models and unknown parts unless deletion is approved.
 
 ### Example 4: Trigger a dbt Job Run and Poll for Completion
 
-```bash
-# jobType MUST be "Execute" — DataBuildToolJob/Run/DbtJob return 400.
-LOCATION=$(az rest --method post --resource "$RESOURCE" \
-  --url "$API/workspaces/$WS_ID/items/$JOB_ID/jobs/instances?jobType=Execute" \
-  --headers "Content-Length=0" \
-  --output none --include-response-headers 2>&1 | grep -i "^location:" | awk '{print $2}' | tr -d '\r')
-
-while true; do
-  RESULT=$(az rest --method get --url "$LOCATION" --resource "$RESOURCE")
-  STATUS=$(echo "$RESULT" | jq -r '.status')
-  echo "$(date -u '+%H:%M:%S') Status: $STATUS"   # NotStarted -> InProgress -> Completed/Failed
-  [[ "$STATUS" == "Completed" || "$STATUS" == "Failed" || "$STATUS" == "Cancelled" ]] && break
-  sleep 15
-done
-echo "Final status: $STATUS"
-[[ "$STATUS" == "Failed" ]] && echo "$RESULT" | jq '.failureReason'
-```
+Use the bounded PowerShell run example in
+[dbt-consumption-cli, Example 4](../dbt-consumption-cli/SKILL.md#example-4-trigger-a-dbt-job-run-and-monitor),
+with `x-ms-fabric-skill: dbt-authoring-cli`. It uses the dedicated execute
+endpoint and the returned job-instance `Location`, not an LRO status resource.
 
 ### Example 5: Change command (operation / model selection) only
 
-```bash
-# Read-modify-write just the content part, then resend ALL parts via build_and_update.
-jq '.command.operation = "run"
-    | .command.arguments.select = "gold"
-    | .command.arguments.threads = 8' dbt-content.json > dbt-content.tmp && mv dbt-content.tmp dbt-content.json
-build_and_update   # from Example 3 — never send the content part alone
+```powershell
+# After retrieving the definition using Example 3's reference:
+$content.command.operation = 'run'
+$content.command.arguments.select = 'gold'
+$content.command.arguments.threads = 8
 ```
+
+Replace the reference's example `build` assignment with these desired changes,
+then encode the modified `$content` and submit/read back the full definition
+as in the reference. Do not require a local project overlay for a command-only
+change, and never send the content part alone.
 
 ### Example 6: Cross-database source model (read a Lakehouse from a Warehouse gold model)
 

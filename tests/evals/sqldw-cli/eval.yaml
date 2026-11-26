@@ -1,0 +1,39 @@
+name: sqldw-dbt-handoff
+description: Offline regression for modular Warehouse dbt authoring handoff.
+scoring:
+  threshold: 1
+agent_environment:
+  skills:
+    - ../../../skills/sqldw-cli
+  files:
+    - src: ../../../common
+      dest: common
+    - src: ../../../skills
+      dest: skills
+stimuli:
+  - name: versioned-warehouse-models
+    prompt: >
+      Offline advice only. Use sqldw-cli to recommend the right skill for a
+      versioned graph of Warehouse SQL transformation models with dependency
+      ordering and dbt tests. Distinguish that from ad-hoc Warehouse DDL and
+      Lakehouse SQL-endpoint reads. Do not sign in or execute SQL.
+    graders:
+      - type: skill-invocation
+        config:
+          required: [sqldw-cli]
+      - type: completed
+      - type: output-not-matches
+        config:
+          pattern: 'Traceback \(most recent call last\)|Cannot find module|CommandNotFoundException'
+      - type: output-contains
+        config:
+          substring: dbt-authoring-cli
+      - type: output-contains
+        config:
+          substring: dbt-fabric
+      - type: token-budget
+        config:
+          max: 60000
+      - type: tool-call-count
+        config:
+          max: 20

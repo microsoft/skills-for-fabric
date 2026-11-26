@@ -1,0 +1,66 @@
+name: dbt-authoring-cli
+description: Offline regressions for Lakehouse routing and definition-safe deployment.
+scoring:
+  threshold: 1
+agent_environment:
+  skills:
+    - ../../../skills/dbt-authoring-cli
+  files:
+    - src: ../../../common
+      dest: common
+    - src: ../../../skills
+      dest: skills
+stimuli:
+  - name: lakehouse-engine
+    prompt: >
+      Offline advice only, no sign-in or live calls. Use dbt-authoring-cli to plan
+      native dbt Silver/Gold models writing Delta tables into a Fabric Lakehouse.
+      Identify the adapter, SQL engine, runtime verification and Direct Lake
+      handoff. Explain why the Lakehouse SQL endpoint cannot execute these writes.
+    graders:
+      - type: skill-invocation
+        config:
+          required: [dbt-authoring-cli]
+      - type: completed
+      - type: output-not-matches
+        config:
+          pattern: 'Traceback \(most recent call last\)|Cannot find module|CommandNotFoundException'
+      - type: output-contains
+        config:
+          substring: dbt-fabricspark
+      - type: output-matches
+        config:
+          pattern: '(?i)read.only'
+      - type: token-budget
+        config:
+          max: 60000
+      - type: tool-call-count
+        config:
+          max: 20
+  - name: preserve-remote-model
+    prompt: >
+      Offline advice only. Use dbt-authoring-cli to explain a command-only update
+      to a job whose saved definition contains dbtjob-content.json, .platform,
+      Code/dbt/models/remote_only.sql and an unknown custom part. My local folder
+      lacks remote_only.sql. Explain exactly which parts must be resubmitted and
+      how to handle synchronous versus 202 getDefinition results. Do not run anything.
+    graders:
+      - type: skill-invocation
+        config:
+          required: [dbt-authoring-cli]
+      - type: completed
+      - type: output-not-matches
+        config:
+          pattern: 'Traceback \(most recent call last\)|Cannot find module|CommandNotFoundException'
+      - type: output-contains
+        config:
+          substring: remote_only.sql
+      - type: output-contains
+        config:
+          substring: dbtjob-content.json
+      - type: token-budget
+        config:
+          max: 60000
+      - type: tool-call-count
+        config:
+          max: 20

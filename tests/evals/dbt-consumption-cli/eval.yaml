@@ -1,0 +1,66 @@
+name: dbt-consumption-cli
+description: Offline regressions for read-only evidence and REST/Airflow run surfaces.
+scoring:
+  threshold: 1
+agent_environment:
+  skills:
+    - ../../../skills/dbt-consumption-cli
+  files:
+    - src: ../../../common
+      dest: common
+    - src: ../../../skills
+      dest: skills
+stimuli:
+  - name: inspection-not-execution
+    prompt: >
+      Offline explanation only. Use dbt-consumption-cli. A saved dbt job instance
+      is Completed but I have no run_results.json or model logs. Can you claim
+      all model tests passed? Explain how to inspect it without triggering or
+      modifying the job. Distinguish job-level evidence from per-model results.
+    graders:
+      - type: skill-invocation
+        config:
+          required: [dbt-consumption-cli]
+      - type: completed
+      - type: output-not-matches
+        config:
+          pattern: 'Traceback \(most recent call last\)|Cannot find module|CommandNotFoundException'
+      - type: output-contains
+        config:
+          substring: run_results.json
+      - type: output-matches
+        config:
+          pattern: '(?i)(cannot|can.t|does not|doesn.t|not enough|insufficient)'
+      - type: token-budget
+        config:
+          max: 60000
+      - type: tool-call-count
+        config:
+          max: 20
+  - name: airflow-versus-rest
+    prompt: >
+      Offline advice only. Use dbt-consumption-cli to explain why a Fabric Airflow
+      operator uses job_type="DataBuildToolJob" while older generic REST snippets
+      used jobType=Execute. Give the dedicated REST execute endpoint, explain
+      Location and Retry-After handling, and say why blindly retrying alternate
+      job types is unsafe. Do not trigger a job.
+    graders:
+      - type: skill-invocation
+        config:
+          required: [dbt-consumption-cli]
+      - type: completed
+      - type: output-not-matches
+        config:
+          pattern: 'Traceback \(most recent call last\)|Cannot find module|CommandNotFoundException'
+      - type: output-contains
+        config:
+          substring: /jobs/execute/instances
+      - type: output-contains
+        config:
+          substring: Retry-After
+      - type: token-budget
+        config:
+          max: 60000
+      - type: tool-call-count
+        config:
+          max: 20
