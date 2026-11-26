@@ -1,0 +1,39 @@
+name: e2e-medallion-dbt-routing
+description: Offline regression for native Lakehouse dbt handoff.
+scoring:
+  threshold: 1
+agent_environment:
+  skills:
+    - ../../../skills/e2e-medallion-architecture
+  files:
+    - src: ../../../common
+      dest: common
+    - src: ../../../skills
+      dest: skills
+stimuli:
+  - name: lakehouse-dbt-silver-gold
+    prompt: >
+      Offline architecture advice only. Use e2e-medallion-architecture to plan
+      Bronze/Silver/Gold in a schema-enabled Lakehouse. Our team wants dbt SQL
+      models and tests for Silver/Gold, with physical Gold Delta tables for
+      Direct Lake. Name the handoff skill and matching adapter; do not create anything.
+    graders:
+      - type: skill-invocation
+        config:
+          required: [e2e-medallion-architecture]
+      - type: completed
+      - type: output-not-matches
+        config:
+          pattern: 'Traceback \(most recent call last\)|Cannot find module|CommandNotFoundException'
+      - type: output-contains
+        config:
+          substring: dbt-authoring-cli
+      - type: output-contains
+        config:
+          substring: dbt-fabricspark
+      - type: token-budget
+        config:
+          max: 60000
+      - type: tool-call-count
+        config:
+          max: 20

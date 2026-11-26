@@ -68,6 +68,7 @@ https://learn.microsoft.com/en-us/rest/api/fabric/articles/
   - Spark job history: paginate retained runs before client-side selection; no server-side `limit`. Warehouse promotion: keep supported-list and feature-preview claims scoped; the definition API exists (`sqlproj`/`dacpac`), not a binary schema-diff guarantee.
 
 ### Data Warehouse
+- **Native dbt jobs**: `skills/dbt-authoring-cli/SKILL.md` for authoring/deployment and `skills/dbt-consumption-cli/SKILL.md` for inspection/monitoring. Use `dbt-fabric` for Warehouse T-SQL or `dbt-fabricspark` for Lakehouse Spark SQL/Delta; do not write through a Lakehouse SQL endpoint.
 - **Warehouse**: T-SQL data warehouse
   - Docs: https://learn.microsoft.com/en-us/fabric/data-warehouse/data-warehousing
   - Note: Limited T-SQL surface area - check supported features

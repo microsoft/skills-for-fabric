@@ -17,6 +17,8 @@ description: "Manage Fabric Warehouse, Lakehouse SQL endpoints, and Mirrored Dat
 
 This one skill owns Fabric Warehouse, Lakehouse SQL analytics endpoints and Mirrored Databases: T-SQL authoring and ingestion, read-only querying, and warehouse performance diagnostics.
 
+For versioned, multi-model Warehouse transformations with dependency ordering and dbt tests, use `dbt-authoring-cli` (DataBuildToolJob, `dbt-fabric`). Keep ad-hoc DDL/DML, `COPY INTO`, and one-off Warehouse operations here. Lakehouse dbt transformations use `dbt-fabricspark` through Spark, not the read-only SQL analytics endpoint.
+
 It is a **mode dispatcher** and contains NO procedures. Pick the mode that matches the request from the table below, then **read the matching `references/<mode>.md` file end to end with your file-reading tool BEFORE issuing a single command**. That file holds the T-SQL surface area, DDL constraints, query templates and gotchas; acting without it produces invalid T-SQL and wrong results.
 
 ## Mode selection

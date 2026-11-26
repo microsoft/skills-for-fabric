@@ -69,6 +69,7 @@ For Spark-specific optimization details, see [data-engineering-patterns.md](../s
 - Clear layer ownership: engineers own Bronze/Silver, analysts own Gold
 - Fabric Variable Libraries to centralize paths and configuration across layers
 - Multi-workspace deployment patterns for medium/high governance requirements (Bronze/Silver/Gold in separate workspaces)
+- **dbt for modular SQL-first Silver/Gold transformations** — use `dbt-authoring-cli` with `dbt-fabric` for Warehouse T-SQL or `dbt-fabricspark` for Lakehouse Spark SQL and Delta tables. Use `spark-cli` for PySpark, custom notebook logic, or MLVs. Choose the engine and target before authoring models; a Lakehouse SQL analytics endpoint cannot write dbt results.
 - Use Materialized Lake Views (MLVs) for Silver/Gold tables when the transformation is expressible in Spark SQL and benefits from declarative refresh semantics. See [spark-cli — Materialized Lake View patterns](../spark-cli/references/authoring/resources/materialized-lake-view-patterns.md) and [MLV incremental refresh patterns](../spark-cli/references/authoring/resources/mlv-incremental-refresh-patterns.md).
 - Treat "materialized view", "spark materialized view", and "MLV" as the same Fabric feature.
 
@@ -178,6 +179,8 @@ When a user requests data ingestion into the Bronze layer, guide LLM to:
 
 ## Silver Layer — Transformation Patterns
 
+> **Transformation engine choice** — the patterns below use Spark notebooks. For modular SQL models with dependency ordering and tests, `dbt-authoring-cli` can target a Warehouse (`dbt-fabric`, T-SQL) or a Lakehouse (`dbt-fabricspark`, Spark SQL and Delta). Do not reuse Warehouse SQL or connection settings for the Lakehouse adapter.
+
 When a user requests Bronze-to-Silver transformation, guide LLM to:
 
 - **Quality rules**: Deduplicate on natural/composite key, filter invalid ranges, handle nulls (drop required, fill optional), validate logical constraints
@@ -188,6 +191,8 @@ When a user requests Bronze-to-Silver transformation, guide LLM to:
 ---
 
 ## Gold Layer — Aggregation Patterns
+
+> **SQL-first Gold layer?** Use `dbt-authoring-cli` for tested dimensional models in either Warehouse tables or Lakehouse Delta tables, with the matching adapter. For Direct Lake, hand off populated Gold tables to `semantic-model-authoring`; a successful dbt build does not create or refresh the semantic model.
 
 When a user requests Gold analytics tables, guide LLM to generate:
 

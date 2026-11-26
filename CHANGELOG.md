@@ -4,6 +4,18 @@ User-facing changes for the public Microsoft Fabric Skills release.
 
 ## [Unreleased]
 
+### Added
+- **`dbt-authoring-cli` and `dbt-consumption-cli`** -- Native Fabric dbt job
+  authoring, definition-safe deployment, inspection and bounded run monitoring.
+  Includes Warehouse/Lakehouse adapter selection, current managed-runtime
+  guidance, model tests and incremental design, Git-sourced projects, native
+  schedules, Airflow orchestration and Direct Lake validation handoffs.
+
+### Fixed
+- dbt examples handle synchronous and asynchronous definition results, retain
+  remote-only files and exact content-part paths, and verify definition updates.
+  Cross-skill links use the consolidated Warehouse and Spark skills.
+
 ## [0.3.23] - 2026-11-19
 
 ### Added

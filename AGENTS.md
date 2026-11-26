@@ -71,6 +71,7 @@ Fabric REST APIs: https://learn.microsoft.com/en-us/rest/api/fabric/articles/
 ### Development
 - PySpark with mssparkutils for notebooks
 - T-SQL with surface area limitations for Warehouse
+- Native dbt jobs: use `skills/dbt-authoring-cli/SKILL.md` for SQL models, tests, job definitions and orchestration; use `skills/dbt-consumption-cli/SKILL.md` for inspection and monitoring. Warehouse uses `dbt-fabric`; Lakehouse uses `dbt-fabricspark`, not its read-only SQL endpoint.
 - SQL Database in Fabric (OLTP): T-SQL DDL/DML, read-only queries, and performance diagnostics (see the `sqldb-cli` skill and its `authoring` / `consumption` / `operations` modes)
 - Database Hub estate analysis: use `skills/databasehub-cli/SKILL.md` for read-only cross-engine inventory, SQL/PostgreSQL health, Cosmos DB availability/RU use, findings, and authentication/auditing/CMK posture; Fabric SQL support is inventory-only
 - KQL for real-time analytics (always use time filters); use `skills/eventhouse-cli/SKILL.md` and select its authoring or consumption mode by intent

@@ -42,6 +42,7 @@ Developers use REST APIs to manage artifacts, then protocol-specific connections
 - MLV authoring resources: `skills/spark-cli/references/authoring/resources/materialized-lake-view-patterns.md` and `skills/spark-cli/references/authoring/resources/mlv-incremental-refresh-patterns.md`.
 
 ### Warehouse (T-SQL)
+- Native dbt jobs: `skills/dbt-authoring-cli/SKILL.md` for tested SQL models, deployment and orchestration; `skills/dbt-consumption-cli/SKILL.md` for inspection/monitoring. Select `dbt-fabric` (Warehouse) or `dbt-fabricspark` (Lakehouse); a Lakehouse SQL endpoint is read-only for table data.
 - Check T-SQL surface area - not all SQL Server features are supported
 - Use CTAS for large transformations
 - Prefer stored procedures for reusable logic

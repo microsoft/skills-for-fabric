@@ -73,6 +73,14 @@ rules:
     reference: skills/databasehub-cli/SKILL.md
 
   # Dataflows Gen2 (Data Integration)
+  - name: dbt_authoring
+    description: Author tested native Fabric dbt jobs and orchestrate runs; dbt-fabric targets Warehouse T-SQL and dbt-fabricspark targets Lakehouse Spark SQL and Delta
+    reference: skills/dbt-authoring-cli/SKILL.md
+
+  - name: dbt_consumption
+    description: Inspect native Fabric dbt definitions, run history and artifacts; trigger runs only on explicit request and keep job-level status distinct from model-level tests
+    reference: skills/dbt-consumption-cli/SKILL.md
+
   - name: dataflows_skills
     description: One dataflows-cli skill; authoring and consumption are modes
     reference: skills/dataflows-cli/SKILL.md
