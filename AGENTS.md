@@ -69,17 +69,19 @@ Fabric REST APIs: https://learn.microsoft.com/en-us/rest/api/fabric/articles/
 - Use `skills/spark-cli/SKILL.md` for notebook authoring and runs, Livy analysis, Spark diagnostics, and the full Materialized Lake View lifecycle.
 
 ### Development
+- **AI Functions**: use `spark-cli` for Fabric pandas/PySpark and direct LLM clients, `sqldw-cli` for Warehouse T-SQL, and `sqldb-cli` for native chunking/embeddings, including advice-only ownership and prerequisite questions. `dataflows-cli` links `FabricAI.Prompt` documentation only.
 - PySpark with mssparkutils for notebooks
 - T-SQL with surface area limitations for Warehouse
-- SQL Database in Fabric (OLTP): T-SQL DDL/DML, read-only queries, and performance diagnostics (see the `sqldb-cli` skill and its `authoring` / `consumption` / `operations` modes)
+- SQL Database in Fabric (OLTP): use `sqldb-cli` for queries, changes and diagnostics, including advice about its native AI functions (`authoring` / `consumption` / `operations` modes)
 - Database Hub estate analysis: use `skills/databasehub-cli/SKILL.md` for read-only cross-engine inventory, SQL/PostgreSQL health, Cosmos DB availability/RU use, findings, and authentication/auditing/CMK posture; Fabric SQL support is inventory-only
-- KQL for real-time analytics (always use time filters); use `skills/eventhouse-cli/SKILL.md` and select its authoring or consumption mode by intent
+- KQL for real-time analytics (always use time filters); use `skills/eventhouse-cli/SKILL.md` and select its authoring, consumption or table-shortcuts mode by intent
 - Power Query M for Dataflows Gen2 transformations (see the `dataflows-cli` skill)
 - Eventstream for real-time event ingestion (graph-based topology with sources, operators, destinations); use `skills/eventstream-cli/SKILL.md` and select its authoring or consumption mode by intent
 - Activator for Reflex alerts, notifications, and automated actions over Fabric events and data, including Power BI-backed metrics
 - Synapse Dedicated SQL Pool-to-Warehouse migrations use `skills/synapse-migration/SKILL.md`: run source Dedicated Pool SQL with `sqlcmd` and target Fabric Warehouse SQL with the Fabric SQL Endpoint MCP `execute_query` tool. Use `sqldw-cli` for standalone Warehouse work outside that migration.
 - DAX for Semantic Model measures
-- Semantic model development (see `semantic-model-authoring`)
+- Semantic model authoring and operations: load `skills/semantic-model-authoring/SKILL.md` before model operations, including read-only metadata discovery and inventory, single-measure edits and model user permissions; covers refresh/history and verification too. Follow its Tools section for REST API tool selection and its task workflows with scope-appropriate discovery and validation. Use `fabriciq` for business-data queries.
+  - For Fabric data-source binding, follow `references/manage-model.md` and `references/kb/service-apis.md` within that skill: reuse unambiguous existing connections via authenticated CLI/REST when MCP lacks binding support; preserve intentional SSO and verify bindings separately from refresh.
 - Power BI report skill: `skills/powerbi-report-cli/SKILL.md` — one skill for reports; `planning` (requirements, page plan, approval gate), `design` (archetype routing, layout, theme, accessibility), `authoring` (PBIR/PBIP file mechanics, Desktop reload/screenshot) and `management` (Fabric report item CRUD via `az rest`) are modes
 - Spark skill: `skills/spark-cli/SKILL.md` — notebook authoring and runs, Livy analysis, read-only diagnostics, and MLV lifecycle operations
 - Spark job history: paginate retained runs before client-side selection; no server-side `limit`. Warehouse promotion: keep supported-list and feature-preview claims scoped; the definition API exists (`sqlproj`/`dacpac`), not a binary schema-diff guarantee.
@@ -126,6 +128,8 @@ Fabric REST APIs: https://learn.microsoft.com/en-us/rest/api/fabric/articles/
 
 ### Fabric IQ / Ontology (preview)
 - Windows authoring submits the confirmed request file once and decodes readback in the same PowerShell process.
+- For legacy V1 authoring, use the Fabric item-definition REST API (Create / Get / Update Item Definition) with `InlineBase64` parts
+- For questions over an existing new-experience (V2) Ontology, use its item-scoped Ontology Agent MCP endpoint; call `tools/list` first and continue only when `ask_ontology` is present. Do not fetch the item definition or hand-write a source query
 - Skill: `skills/ontology-cli/SKILL.md` — author legacy V1 definitions (Kusto bindings use parent Eventhouse IDs) or answer V2-grounded questions; validate absolute PowerShell payload paths before POST and preserve the prepared request during response capture, verify verbatim replies against saved output and include complete authoring previews in final confirmation messages. V2 creation/upgrade is unavailable here, report authoring stays with `powerbi-report-cli`, and model/DAX changes with `semantic-model-authoring`
 
 ### Deployment Pipelines (ALM / CI-CD)

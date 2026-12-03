@@ -197,7 +197,9 @@ The setup guide covers Codex configuration and older registrations that override
 
 ## Other AI coding tools
 
-GitHub Copilot CLI plugin installation is the recommended path. This repository also includes root-level configuration files for compatible AI coding tools — [CLAUDE.md](CLAUDE.md) for Claude Code, [.cursorrules](.cursorrules) for Cursor, [.windsurfrules](.windsurfrules) for Windsurf, and [AGENTS.md](AGENTS.md) for Codex / Jules / OpenCode. They are picked up automatically when the repo is cloned.
+GitHub Copilot CLI plugin installation is the recommended path. This repository also includes root-level configuration files for compatible AI coding tools — [CLAUDE.md](CLAUDE.md) for Claude Code and [AGENTS.md](AGENTS.md) for Cursor / Windsurf / Codex / Jules / OpenCode. They are picked up automatically when the repo is cloned.
+
+The legacy `.cursorrules` and `.windsurfrules` files are no longer shipped. For manual setups, use the shared [AGENTS.md](AGENTS.md) at your project root instead.
 
 Gemini CLI also auto-discovers [GEMINI.md](GEMINI.md) when the repo is cloned.
 

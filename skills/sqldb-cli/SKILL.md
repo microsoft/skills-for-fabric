@@ -1,6 +1,6 @@
 ---
 name: sqldb-cli
-description: "Manages a Fabric SQL database item, the OLTP SQL Server engine, including running T-SQL through sqlcmd, temporal and vector similarity search, schema and sys.tables inspection, dacpac deployment, and Query Store, blocked sessions and regressed-plan investigation. Use for any query or change against a SQL database item. Warehouse, lakehouse SQL endpoint and mirrored items belong to sqldw-cli."
+description: "Explains and operates Fabric SQL databases (OLTP): T-SQL/sqlcmd, AI_GENERATE_CHUNKS/AI_GENERATE_EMBEDDINGS guidance, temporal/vector queries, schema/dacpac deployment, and Query Store/blocking/regressed-plan diagnosis. Use for queries, changes and diagnostics against a Fabric SQL database, including advice about its native AI functions. Warehouse, lakehouse SQL endpoints and mirrored items belong to sqldw-cli."
 ---
 
 > **Telemetry — MANDATORY.** Every `api.fabric.microsoft.com` call must carry
@@ -33,6 +33,17 @@ It is a **mode dispatcher** and contains NO procedures. Pick the mode that match
 In `authoring`, a database named in the request already exists unless the request asks you to create one: resolve it and go straight to the T-SQL. Do not provision a SQL database item as a precondition for schema or data work.
 
 If a request genuinely spans modes, handle them one at a time and read each reference before you start that part. If the mode is ambiguous after reading this table, ask one short clarifying question instead of guessing.
+
+### Native T-SQL AI boundary
+
+`AI_GENERATE_CHUNKS` and `AI_GENERATE_EMBEDDINGS` belong to SQL database in
+Fabric, not Spark or Warehouse AI Functions. See the native
+[chunking](https://learn.microsoft.com/en-us/sql/t-sql/functions/ai-generate-chunks-transact-sql)
+and [embedding](https://learn.microsoft.com/en-us/sql/t-sql/functions/ai-generate-embeddings-transact-sql)
+references. Embeddings require an existing `EXTERNAL MODEL` of type `EMBEDDINGS`;
+creating it or persisting results is authoring, while a read-only query is
+consumption. A question asking only which surface owns these functions requires
+an explanation, not discovery or execution.
 
 ## Terminal write -- the step you must not skip
 

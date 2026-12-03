@@ -1,6 +1,6 @@
 ---
 name: eventhouse-cli
-description: "Authors and queries Fabric Eventhouse and KQL databases: tables, functions, policies, materialized views, ingestion, and read-only KQL for real-time and time-series analytics. All KQL database work belongs here, table creation and simple queries included. An Eventstream item is eventstream-cli; an Event Schema Set is eventschemaset-cli."
+description: "Authors and queries Fabric Eventhouse and KQL databases: tables, functions, policies, materialized views, ingestion, OneLake table shortcuts, and read-only KQL for real-time and time-series analytics. All KQL database work belongs here, table creation and simple queries included. An Eventstream item is eventstream-cli; an Event Schema Set is eventschemaset-cli."
 ---
 
 > **Telemetry — MANDATORY.** Every `api.fabric.microsoft.com` call must carry
@@ -24,10 +24,13 @@ It is a **mode dispatcher** and contains NO procedures. Pick the mode that match
 |---|---|---|---|
 | `authoring` | runs KQL management commands (`.create`, `.alter`, `.ingest`, `.drop`), policies, mappings, functions or materialized views | create kql table, kql ingestion, kql retention policy, kql function, materialized view, kql mapping | [references/authoring.md](references/authoring.md) |
 | `consumption` | runs read-only KQL (`where`, `summarize`, `join`, `render`), discovers schema with `.show`, or monitors ingestion health | kql query, query eventhouse, time-series kql, show tables kql, explore eventhouse | [references/consumption.md](references/consumption.md) |
+| `table-shortcuts` | creates, lists, inspects or deletes a OneLake table shortcut in a KQL database (the Table Shortcuts REST API), or turns its query acceleration on or off, so a Lakehouse, Warehouse or other KQL database table can be queried with `external_table()` | table shortcut in KQL database, KQL shortcut to OneLake table, KQL shortcut to Lakehouse table, KQL shortcut to Warehouse table, create table shortcut, OneLake shortcut in Eventhouse, list KQL shortcuts, delete table shortcut, shortcut query acceleration | [references/table-shortcuts.md](references/table-shortcuts.md) |
 
 ### Mode boundary rule
 
 `consumption` may only issue read-only KQL and `.show` commands. Any dot-command that changes state (`.create`, `.alter`, `.ingest`, `.drop`, `.set-or-append`) requires the authoring mode: say so, read `references/authoring.md`, then proceed.
+
+`table-shortcuts` owns creating and deleting table shortcuts and changing their query acceleration; `consumption` may query an existing one with `external_table('<name>')`. To make a OneLake table queryable in KQL, use `table-shortcuts`, not a hand-written `.create external table` and not the generic OneLake shortcuts API, which creates a link that KQL cannot query. A shortcut created inside a Lakehouse rather than a KQL database is not this skill's work.
 
 If a request genuinely spans modes, handle them one at a time and read each reference before you start that part. If the mode is ambiguous after reading this table, ask one short clarifying question instead of guessing.
 
@@ -45,6 +48,7 @@ another reference.
 | [references/authoring-scripts.md](references/authoring-scripts.md) | you want a ready-to-run script for create-and-ingest, schema deployment, export or policies -- **run them from `scripts/`, do not read them** |
 | [references/consumption.md](references/consumption.md) | any `consumption` request -- start here |
 | [references/consumption-discovery-queries.md](references/consumption-discovery-queries.md) | you need the `.show` discovery queries for schema, tables or ingestion health |
+| [references/table-shortcuts.md](references/table-shortcuts.md) | any `table-shortcuts` request -- start here |
 | [EVENTHOUSE-CONSUMPTION-CORE.md](../../common/EVENTHOUSE-CONSUMPTION-CORE.md) | connection fundamentals, schema discovery and security, monitoring, performance best practices, or common KQL query patterns -- **read before writing KQL** |
 
 ## Terminal write -- the step you must not skip
@@ -55,6 +59,7 @@ Reading the reference and planning the change is NOT completing the task. Each m
 |---|---|
 | `authoring` | `POST .../v1/rest/mgmt` carrying the literal `.create-merge table` (or `CREATE TABLE`-equivalent), `.alter` or `.ingest` command. Composing the KQL management command and showing it to the user is not executing it. |
 | `consumption` | none -- this mode is read-only |
+| `table-shortcuts` | `POST .../kqlDatabases/{id}/shortcuts` answered `201 Created`, or `202 Accepted` and polled until the operation is `Succeeded`; `DELETE .../kqlDatabases/{id}/shortcuts/{name}`; or the `.alter external table ... policy query_acceleration` command. A `202` alone is not success, and showing the request body is not creating the shortcut; finish with a `GET` of the shortcut by name. |
 
 Before you report the task done, confirm the terminal call returned success and, where the reference documents a readback, read the artefact back to prove the change landed.
 
@@ -70,6 +75,7 @@ Resolve the workspace and item first; every mode depends on it.
 | Authentication & Token Acquisition | [COMMON-CORE.md](../../common/COMMON-CORE.md#authentication--token-acquisition) | Wrong audience = 401; read before any auth issue |
 | Authentication Recipes | [COMMON-CLI.md](../../common/COMMON-CLI.md#authentication-recipes) | `az login` flows and token acquisition |
 | Core Control-Plane REST APIs | [COMMON-CORE.md](../../common/COMMON-CORE.md#core-control-plane-rest-apis) | Pagination, LRO polling, rate limiting |
+| OneLake Data Access via `curl` | [COMMON-CLI.md](../../common/COMMON-CLI.md#onelake-data-access-via-curl) | Storage-audience token and `x-ms-version` for OneLake DFS calls; `table-shortcuts` lists source tables this way |
 | Gotchas & Troubleshooting | [COMMON-CLI.md](../../common/COMMON-CLI.md#gotchas--troubleshooting-cli-specific) | `az rest` audience, shell escaping, token expiry |
 
 ## Rules
@@ -104,3 +110,4 @@ Resolve the workspace and item first; every mode depends on it.
 | "How many events arrived per hour in the last day in the Telemetry eventhouse?" | `consumption` | [references/consumption.md](references/consumption.md) |
 | "Create a KQL table for the sensor feed and a 30-day retention policy." | `authoring` | [references/authoring.md](references/authoring.md) |
 | "Show me the tables in the KQL database and their row counts." | `consumption` | [references/consumption.md](references/consumption.md) |
+| "Create a shortcut in the Telemetry KQL database to the Orders table in my Sales lakehouse." | `table-shortcuts` | [references/table-shortcuts.md](references/table-shortcuts.md) |

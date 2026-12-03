@@ -4,6 +4,28 @@ User-facing changes for the public Microsoft Fabric Skills release.
 
 ## [Unreleased]
 
+## [0.3.24] - 2026-12-03
+
+
+### Added
+- **`eventhouse-cli`** -- new `table-shortcuts` mode: create, list, inspect and delete OneLake table shortcuts in a KQL database, so a Lakehouse, Warehouse or other KQL database table can be queried with `external_table()` without copying it. Each create is followed to completion and failures are reported with the service's error code; query acceleration can be turned on or off afterwards.
+
+### Changed
+- **`semantic-model-authoring`** - reorganized around task-specific workflows, with a stronger focus on guidance and standards for building, reviewing, and maintaining well-designed Power BI semantic models.
+- `spark-cli` adds pandas and PySpark AI Functions guidance for text, images and PDFs, including runtime setup, model selection, structured output and the direct OpenAI client. Code-only requests return inline code without execution or unrequested files.
+- `sqldw-cli` adds Warehouse AI Functions guidance for bounded previews and persisted enrichment, with input limits, throughput caveats, NULL/error handling and verification of saved results.
+- `sqldb-cli` distinguishes native T-SQL chunking and embedding functions from Spark and Warehouse AI Functions and explains the external-model prerequisite.
+- `dataflows-cli` links to official Dataflow Gen2 `FabricAI.Prompt` documentation without offering AI authoring or execution workflows.
+- **`semantic-model-authoring`** - strengthened DAX validation for unexpected result shapes, blank-row retention, top-N ties and totals, multi-column filters, and time-intelligence boundaries.
+
+### Removed
+- **Legacy editor rules** -- Cursor and Windsurf now use the shared `AGENTS.md`
+  instructions instead of `.cursorrules` and `.windsurfrules`. For manual setups,
+  use `AGENTS.md` at your project root.
+
+### Fixed
+- `sqldb-cli` keeps general SQL database queries, changes and diagnostics in scope when routing questions about native AI functions.
+
 ## [0.3.23] - 2026-11-19
 
 ### Added

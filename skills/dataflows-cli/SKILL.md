@@ -20,6 +20,14 @@ It is a **mode dispatcher** and contains NO procedures. Pick the mode that match
 
 Read it once per session. A file you have already read stays in context, so do not re-read it on a later turn; open the deeper files under `references/<mode>/` only when a row in that file's reference table matches what you still need, and open only that row's file.
 
+### AI Prompt awareness
+
+For AI Prompt / `FabricAI.Prompt` questions, read the
+[knowledge-only note and official documentation](references/ai-functions.md).
+Answer from those sources without discovery or execution; the operational mode
+rules below do not apply to these knowledge-only questions. This skill does not
+provide AI Prompt authoring, preview, persistence or refresh workflows.
+
 ## Mode selection
 
 | Mode | Use when the request ... | Example triggers | Read this first |
