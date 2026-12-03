@@ -23,6 +23,7 @@
     "./skills/plan-cli",
     "./skills/project-osmos",
     "./skills/spark-cli",
+    "./skills/fabric-map-cli",
     "./skills/sqldw-cli",
     "./skills/eventhouse-cli",
     "./skills/eventstream-cli",
