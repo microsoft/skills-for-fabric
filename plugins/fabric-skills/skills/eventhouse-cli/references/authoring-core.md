@@ -291,6 +291,10 @@ Automatically transform data upon ingestion into a source table.
 
 ## External Tables
 
+> For a OneLake Delta table, prefer the `table-shortcuts` mode: one Table Shortcuts API call
+> creates the shortcut, a Delta external table and optional query acceleration, and rolls back
+> on failure. `SKILL.md` routes to it.
+
 ### OneLake / ADLS External Table
 
 ```kql

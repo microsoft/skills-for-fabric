@@ -3,7 +3,7 @@
 #     apm install microsoft/skills-for-fabric --skill spark-cli
 
 name: spark-cli
-version: 0.1.1
-description: "Manages Fabric Spark work, including notebook cell code with %%configure, %%sql, PySpark and notebookutils, named notebook runs, Livy sessions, triage of failed or OOM notebook and pipeline Spark runs, and the..."
+version: 0.1.2
+description: "Manages Fabric Spark work, including notebook cell code with %%configure, %%sql, PySpark and notebookutils, pandas/PySpark AI Functions, named notebook runs, Livy sessions, triage of failed or OOM notebook and pipeline..."
 author: Microsoft Fabric
 license: MIT

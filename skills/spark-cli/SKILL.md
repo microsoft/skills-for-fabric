@@ -1,6 +1,6 @@
 ---
 name: spark-cli
-description: "Manages Fabric Spark work, including notebook cell code with %%configure, %%sql, PySpark and notebookutils, named notebook runs, Livy sessions, triage of failed or OOM notebook and pipeline Spark runs, and the Materialized Lake View (MLV) lifecycle. Load it before writing MLV SQL, since CREATE MATERIALIZED LAKE VIEW and its CONSTRAINT clause are Fabric-only. KQL materialized views belong to eventhouse-cli."
+description: "Manages Fabric Spark work, including notebook cell code with %%configure, %%sql, PySpark and notebookutils, pandas/PySpark AI Functions, named notebook runs, Livy sessions, triage of failed or OOM notebook and pipeline Spark runs, and the Materialized Lake View (MLV) lifecycle. Load it before writing MLV SQL, since CREATE MATERIALIZED LAKE VIEW and its CONSTRAINT clause are Fabric-only. KQL materialized views belong to eventhouse-cli."
 ---
 
 > **Telemetry — MANDATORY.** Every `api.fabric.microsoft.com` call must carry
@@ -33,6 +33,20 @@ It is a **mode dispatcher** and contains NO procedures. Pick the mode that match
 Mode is decided by the artefact and the outcome, not by the language. A notebook cell is always `authoring` even when the cell is `%%sql`. A Livy session is always `consumption`. A Spark run that FAILED or is unhealthy is `operations`; a run that succeeded is reported by `authoring`. For a Materialized Lake View the VERB decides: writing or reviewing the definition is `authoring`, while discovering, scheduling, refreshing, monitoring or diagnosing existing MLVs is `mlv`. If discovery must be executed, switch to `consumption` for Livy or `authoring` for a notebook only after reading the discovery command from `references/mlv.md`.
 
 If a request genuinely spans modes, handle them one at a time and read each reference before you start that part. If the mode is ambiguous after reading this table, ask one short clarifying question instead of guessing.
+
+### AI Functions
+
+For pandas/PySpark AI Functions or direct Fabric LLM clients, read the
+[AI Functions guide](references/ai-functions.md) and
+[shared safety and prerequisites](../../common/AI-FUNCTIONS-CORE.md).
+For Spark 4.1, also read [Runtime 2.0 setup](references/runtime-2-0-ai-functions.md).
+
+For AI explanation/code-only requests, these focused references replace live-mode
+procedures: return advice or code without discovery, authentication, execution or
+unrequested files. Notebook cells also need the Notebook Codegen Invariants in
+[authoring](references/authoring.md#notebook-codegen-invariants). Live AI work
+still follows the selected mode. Native T-SQL `AI_GENERATE_CHUNKS` and
+`AI_GENERATE_EMBEDDINGS` belong to `sqldb-cli`, not Spark AI Functions.
 
 ## Terminal write -- the step you must not skip
 

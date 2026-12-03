@@ -3,7 +3,7 @@
 #     apm install microsoft/skills-for-fabric --skill dataflows-cli
 
 name: dataflows-cli
-version: 0.1.0
+version: 0.1.1
 description: "Manages Fabric Dataflow Gen2 items, including creation, M editing, connections, output destinations, getDefinition and updateDefinition inspection, executeQuery, refresh history, and Gen1-to-Gen2 save-as upgrades via..."
 author: Microsoft Fabric
 license: MIT

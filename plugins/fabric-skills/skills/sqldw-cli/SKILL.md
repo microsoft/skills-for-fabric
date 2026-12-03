@@ -1,6 +1,6 @@
 ---
 name: sqldw-cli
-description: "Manage Fabric Warehouse, Lakehouse SQL endpoints, and Mirrored Databases: DDL/DML, COPY INTO, read-only T-SQL, Query Insights diagnostics, and Capacity Metrics CU-spike correlation. Synapse migration target SQL belongs to synapse-migration; Fabric SQL database belongs to sqldb-cli. Triggers: query warehouse, create warehouse table, failed or canceled query, CU spike, Capacity Metrics app, custom SQL pool, Lakehouse table health."
+description: "Manage Fabric Warehouse, Lakehouse SQL endpoints, and Mirrored Databases: DDL/DML, COPY INTO, AI Functions, read-only T-SQL, Query Insights diagnostics, and Capacity Metrics CU-spike correlation. Synapse migration target SQL belongs to synapse-migration; Fabric SQL database belongs to sqldb-cli. Triggers: query warehouse, create warehouse table, failed or canceled query, CU spike, Capacity Metrics app, custom SQL pool, Lakehouse table health."
 ---
 
 > **Telemetry — MANDATORY.** Every `api.fabric.microsoft.com` call must carry
@@ -51,6 +51,15 @@ Classify by **intent**, not by endpoint — all three modes issue the same `exec
 - A query against `queryinsights.*` or a supported diagnostic such as Lakehouse `sys.sp_get_table_health_metrics` is `operations`; a `SELECT` against user tables is not, however slow it is.
 
 `consumption` and `operations` are read-only. If a request genuinely spans modes, handle them one at a time and read each reference before you start that part. If the mode is ambiguous after reading this table, ask one short clarifying question instead of guessing.
+
+### AI Functions
+
+For Warehouse T-SQL AI Functions, read the
+[AI Functions guide](references/ai-functions.md) and
+[shared safety and prerequisites](../../common/AI-FUNCTIONS-CORE.md).
+For AI explanation/code-only requests, these focused references replace live-mode
+procedures: return guidance or SQL without discovery, execution or unrequested
+files. Live AI operations still follow the selected mode and its approval rules.
 
 ## Terminal write — the step you must not skip
 

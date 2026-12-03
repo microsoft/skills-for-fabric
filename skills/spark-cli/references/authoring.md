@@ -8,7 +8,7 @@ This skill covers two complementary areas: (1) **managing Fabric Spark artifacts
 
 Apply these before following any deeper link; the shared `common/` modules might not be present in a packaged skill runtime.
 
-- **Offline notebook code generation:** answer from this file and its bundled resources; do not web-search for API alternatives. Read the relevant local resource once, then return the requested code. If an API is not documented locally, state that limitation instead of repeatedly searching.
+- **Offline notebook code generation:** read bundled resources once, then return code. State undocumented-API limits; do not search for alternatives. AI Functions alone may read [linked official setup/model docs](ai-functions.md), without authentication, discovery or execution.
 - **Pipeline detection:** use `context = notebookutils.runtime.context`, then read `context["isForPipeline"]` and `context["currentWorkspaceId"]`. Do not parse the context as JSON or infer pipeline execution from `currentJobType`.
 - **Built-in resources:** use `notebookutils.nbResPath` with `/builtin/`; Spark paths require the `file:` prefix, for example `f"file:{notebookutils.nbResPath}/builtin/config.json"`. Do not invent `notebookutils.resources.getPath`.
 - **Variable Libraries:** use `library = notebookutils.variableLibrary.getLibrary("AppConfig")`, then read variables through dot notation such as `library.lakehouse_name` and `library.enable_feature`.

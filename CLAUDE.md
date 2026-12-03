@@ -83,6 +83,7 @@ https://learn.microsoft.com/en-us/rest/api/fabric/articles/
 
 ### SQL Database (in Fabric)
 - **SQL database**: OLTP database with an enforced T-SQL surface, Query Store, and DMVs (distinct from the Warehouse)
+  - Use `sqldb-cli` for queries, changes and diagnostics against a Fabric SQL database, including advice about its native AI functions.
   - Docs: https://learn.microsoft.com/en-us/fabric/database/sql/overview
   - Skill: `skills/sqldb-cli/SKILL.md` — one mode dispatcher: `authoring` (DDL/DML, constraints, indexes, source control, SqlPackage deploy, GraphQL), `consumption` (read-only T-SQL exploration, vector similarity, JSON, temporal queries), `operations` (performance diagnostics via Query Store, DMVs, Extended Events)
 
@@ -128,7 +129,7 @@ https://learn.microsoft.com/en-us/rest/api/fabric/articles/
   - Primary CLI tool: `az rest` via Fabric REST API
 - **KQL Database / Eventhouse**: Time-series queries with Kusto
   - Docs: https://learn.microsoft.com/en-us/fabric/real-time-intelligence/create-database
-  - Unified skill: `skills/eventhouse-cli/SKILL.md` — authoring mode for table management, ingestion, policies, and materialized views; consumption mode for read-only KQL queries and schema discovery
+  - Unified skill: `skills/eventhouse-cli/SKILL.md` — authoring mode for table management, ingestion, policies, and materialized views; consumption mode for read-only KQL queries and schema discovery; table-shortcuts mode for OneLake table shortcuts (Lakehouse, Warehouse or KQL database tables) in a KQL database
   - Primary CLI tool: `az rest` via Kusto REST API (`/v1/rest/query` and `/v1/rest/mgmt`)
   - Token audience: `https://kusto.kusto.windows.net/.default`
 - **Azure Monitor Observability (into Fabric)**: Onboard Azure Monitor / Application Insights / Log Analytics telemetry into Fabric and correlate it with business data for business-impact insights
@@ -165,7 +166,8 @@ https://learn.microsoft.com/en-us/rest/api/fabric/articles/
 ### Business Intelligence
 - **Semantic Models**: DAX, XMLA, Power BI integration, TMDL
   - Docs: https://learn.microsoft.com/en-us/power-bi/connect-data/service-datasets-understand
-  - Authoring skill: `skills/semantic-model-authoring/SKILL.md` — semantic model authoring
+  - Authoring and operations skill: load `skills/semantic-model-authoring/SKILL.md` before model operations, including read-only metadata discovery and inventory, single-measure edits and model user permissions; covers refresh/history and verification too; not business-data analysis. Follow its Tools section for REST API tool selection and its task workflows with scope-appropriate discovery and validation.
+  - For Fabric data-source binding, follow `references/manage-model.md` and `references/kb/service-apis.md` within that skill: reuse unambiguous existing connections via authenticated CLI/REST when MCP lacks binding support; preserve intentional SSO and verify bindings separately from refresh.
   - Consumption skill: `skills/fabriciq/SKILL.md` — raw DAX queries against semantic models via MCP ExecuteQuery tool
   - FabricIQ skill: `skills/fabriciq/SKILL.md` — multi-step Power BI data analysis (discover, inspect, resolve, generate, execute)
   - ⚠️ **MANDATORY**: Before calling any FabricIQ MCP tool, read `skills/fabriciq/SKILL.md` in full (see [`agents/FabricIQ.agent.md` § Pre-Flight](../agents/FabricIQ.agent.md#pre-flight--mandatory-skill-reading)).
@@ -179,6 +181,7 @@ https://learn.microsoft.com/en-us/rest/api/fabric/articles/
     - Management mode: Fabric report item CRUD via `az rest`
 
 ### Data Science
+- **AI Functions**: use `spark-cli` for Fabric pandas/PySpark and direct LLM clients, `sqldw-cli` for Warehouse T-SQL, and `sqldb-cli` for native chunking/embeddings, including advice-only ownership and prerequisite questions. `dataflows-cli` links `FabricAI.Prompt` documentation only.
 - **Data Agents**: Conversational AI over Fabric data sources
   - Docs: https://learn.microsoft.com/en-us/fabric/data-science/concept-data-agent
 - **Data Agent Evaluation**: Testing and validating Data Agent accuracy
