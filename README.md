@@ -23,7 +23,56 @@ Or install the Power BI authoring bundle:
 /plugin install powerbi-authoring@fabric-collection
 ```
 
+This release also includes a focused `fabric-iq` bundle containing exactly the
+`fabriciq` and `context-authoring-cli` skills: Power BI data exploration,
+semantic-model topics, and Data Agent query templates. After adding the public
+marketplace above, install the focused bundle:
+
+```bash
+/plugin install fabric-iq@fabric-collection
+```
+
+The bundle is available once the release containing it is published to the public
+marketplace. If it is not listed yet, wait for that release; no local build is
+required.
+
+`context-authoring-cli` ships only in `fabric-iq`; the full `fabric-skills`
+bundle does not include it.
+The focused bundle retains its MCP configuration and shared references, but
+does not install other skills automatically. Model-edit requests hand off to
+`semantic-model-authoring`; SQL grounding uses available `sqldw-cli` or existing
+read-only fallbacks; KQL template validation requires separately available
+`eventhouse-cli`. Missing prerequisites block the affected workflow.
+
 Copilot CLI installs plugins as complete bundles. To limit installed skills, choose a focused bundle instead of filtering the full bundle.
+
+### Optional preview plugin
+
+After a release publishes the [preview plugin directory](plugins/fabric-skills-preview),
+install it explicitly in Copilot CLI; marketplace registration is not required:
+
+```bash
+/plugin install microsoft/skills-for-fabric:plugins/fabric-skills-preview
+```
+
+From a terminal, use `copilot plugin install` with the same repository/path.
+The plugin is currently an empty extension point: it adds no skills, agents, or
+MCP servers. There is nothing to try until a later release adds capabilities.
+It is public but unlisted: it does not appear in marketplace browsing and is not
+installed with either stable bundle. You can install it alongside a stable bundle.
+
+Manage that opt-in separately:
+
+```bash
+copilot plugin list
+copilot plugin update fabric-skills-preview
+copilot plugin uninstall fabric-skills-preview
+```
+
+`update --all` also updates an already installed preview plugin; it does not opt
+stable users into preview. Marketplace auto-update settings below do not opt you
+into this directly installed plugin. Current Copilot CLI versions warn that direct
+installs are deprecated; this installation path depends on continued CLI support.
 
 > The persona bundles `fabric-authoring`, `fabric-consumption` and `fabric-operations` are retired. Every skill they carried ships in `fabric-skills`. The three ids still resolve as deprecated aliases of `fabric-skills`, so an existing install keeps working through `/plugin update`; new installs should use `fabric-skills`.
 

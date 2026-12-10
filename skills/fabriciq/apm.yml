@@ -3,8 +3,8 @@
 #     apm install microsoft/skills-for-fabric --skill fabriciq
 
 name: fabriciq
-version: 0.1.4
-description: "Answers natural-language business questions over existing Power BI reports and semantic models through the FabricIQ MCP endpoint, discovering artifacts, resolving entities, generating the DAX itself, and returning a..."
+version: 0.1.5
+description: "Answers natural-language business questions over existing Power BI reports and semantic models via FabricIQ MCP: discovers artifacts, resolves entities, writes its own DAX, and answers in plain language."
 author: Microsoft Fabric
 license: MIT
 

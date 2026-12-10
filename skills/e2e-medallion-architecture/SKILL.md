@@ -1,6 +1,6 @@
 ---
 name: e2e-medallion-architecture
-description: "Plans and builds end-to-end Fabric data platforms on the Bronze, Silver, and Gold medallion pattern: ingestion to analytics, PySpark and Delta layers, pipeline orchestration, per-layer Spark tuning, Materialized Lake View versus notebook choices for Silver and Gold, and Direct Lake handoff. Use for layered architecture design, planning and recommendations. For questions over an existing Power BI report use fabriciq."
+description: "Plans and builds end-to-end Fabric medallion (Bronze, Silver, Gold) platforms: ingestion to analytics, PySpark/Delta layers, pipeline orchestration, per-layer Spark tuning, Materialized Lake View vs notebook for Silver/Gold, Direct Lake handoff. Use for layered architecture design. Questions over existing Power BI reports go to fabriciq."
 ---
 
 > **Telemetry — MANDATORY.** Every `api.fabric.microsoft.com` call must carry

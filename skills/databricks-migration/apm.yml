@@ -3,7 +3,7 @@
 #     apm install microsoft/skills-for-fabric --skill databricks-migration
 
 name: databricks-migration
-version: 0.1.0
-description: "Ports existing Databricks notebooks and jobs to Fabric, covering dbutils to notebookutils, secret scopes to Key Vault, DBFS to OneLake, Unity Catalog mapping to schema-enabled Lakehouses, Jobs and Delta Live Tables to..."
+version: 0.1.1
+description: "Ports Databricks notebooks and jobs to Fabric: dbutils to notebookutils, secret scopes to Key Vault, DBFS to OneLake, Unity Catalog to schema-enabled Lakehouses, Jobs/Delta Live Tables to Spark Job Definitions and..."
 author: Microsoft Fabric
 license: MIT

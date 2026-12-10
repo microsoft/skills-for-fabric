@@ -316,7 +316,7 @@ pool_name = (sjd.get("targetBigDataPool") or {}).get("referenceName", "")
    - Retry after a few minutes — this is typically transient
    - If persistent, check VNet/private endpoint configuration between Fabric and the storage account
 
-> **Note**: The migration script uses an early-abort pattern for these errors — it stops creating shortcuts after the first fatal error because all subsequent shortcuts to the same storage account will fail for the same reason. See [lake-database-migration.md § Shortcut Creation Error Cascade](lake-database-migration.md#shortcut-creation-error-cascade) for the implementation pattern.
+> **Note**: The migration script uses an early-abort pattern for these errors — it stops creating shortcuts after the first fatal error because all subsequent shortcuts to the same storage account will fail for the same reason. See [lake-database-migration-step-5-create-onelake-shortcuts.md § Shortcut Creation Error Cascade](lake-database-migration-step-5-create-onelake-shortcuts.md#shortcut-creation-error-cascade) for the implementation pattern.
 
 ---
 

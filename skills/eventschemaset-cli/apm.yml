@@ -3,7 +3,7 @@
 #     apm install microsoft/skills-for-fabric --skill eventschemaset-cli
 
 name: eventschemaset-cli
-version: 0.1.0
+version: 0.1.1
 description: "Governs Event Schema Sets, the Fabric registries of event types and message payload schemas."
 author: Microsoft Fabric
 license: MIT

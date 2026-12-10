@@ -3,8 +3,8 @@
 #     apm install microsoft/skills-for-fabric --skill semantic-model-authoring
 
 name: semantic-model-authoring
-version: 0.1.7
-description: "Create, inspect and modify Power BI semantic models in Fabric, Power BI Desktop or PBIP/TMDL."
+version: 0.1.8
+description: "Creates, inspects, modifies Power BI semantic models in Fabric, Desktop or PBIP/TMDL: DAX, metadata, AI readiness, best-practice reviews, connections, refresh, permissions, deployment."
 author: Microsoft Fabric
 license: MIT
 

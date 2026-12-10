@@ -1,6 +1,6 @@
 ---
 name: sqldb-cli
-description: "Explains and operates Fabric SQL databases (OLTP): T-SQL/sqlcmd, AI_GENERATE_CHUNKS/AI_GENERATE_EMBEDDINGS guidance, temporal/vector queries, schema/dacpac deployment, and Query Store/blocking/regressed-plan diagnosis. Use for queries, changes and diagnostics against a Fabric SQL database, including advice about its native AI functions. Warehouse, lakehouse SQL endpoints and mirrored items belong to sqldw-cli."
+description: "Explains and operates Fabric SQL databases (OLTP): T-SQL/sqlcmd, AI_GENERATE_CHUNKS/AI_GENERATE_EMBEDDINGS, temporal/vector queries, schema changes and dacpac deployment, Query Store/blocking/regressed-plan diagnosis. Use for queries, changes and diagnostics on one Fabric SQL database, incl. native AI function advice. Warehouse, lakehouse SQL endpoints and mirrored items belong to sqldw-cli."
 ---
 
 > **Telemetry — MANDATORY.** Every `api.fabric.microsoft.com` call must carry
@@ -25,6 +25,12 @@ It is a **mode dispatcher** and contains NO procedures. Pick the mode that match
 | `authoring` | creates or changes schema and data in an existing database: tables, constraints, indexes, vector columns, procedures, dacpac deployment, INSERT/UPDATE/DELETE/MERGE -- and, only when the request asks for a NEW database, creates the SQL database item itself | create sqldb table, sqldb foreign key, dacpac deploy, alter sqldb schema, create a sql database in fabric | [references/authoring.md](references/authoring.md) |
 | `consumption` | runs read-only T-SQL through sqlcmd: SELECT, catalog exploration, vector similarity search, temporal queries | sqldb sys.tables, vector similarity sqldb, temporal sqldb, query the sql database | [references/consumption.md](references/consumption.md) |
 | `operations` | diagnoses OLTP performance: Query Store, blocked sessions, regressed plans, wait statistics | sqldb query store, sql database blocked sessions, sqldb regressed plan, sqldb slow query | [references/operations.md](references/operations.md) |
+
+Sub-references add detail to a mode reference. Read `references/<mode>.md` first, then open the sub-reference you need directly from this table, once, end to end:
+
+| Mode | Sub-reference (after the mode reference) | Open it for |
+|---|---|---|
+| `operations` | [operations/query-reference-query-store.md](references/operations/query-reference-query-store.md) | Query Store; Table Access Patterns; Live Blocking |
 
 ### Mode boundary rule
 
@@ -59,11 +65,19 @@ Before you report the task done, confirm the terminal call returned success and,
 
 ## Shared essentials (all modes)
 
-Resolve the workspace and item first; every mode depends on it.
+Resolve the workspace and item first; every mode depends on it — list and filter by display name exactly as CRITICAL NOTES 1 and 2 describe. That recipe is self-contained and is all you need to start.
+
+The table below is **optional background** living in the shared `common/` docs. Open a row only when you actually need that detail. If `common/` is not present in your environment, say so in one line and continue with the mode reference — **never glob, list or search the filesystem looking for it.**
+
+**Finding workspaces and items:** see [COMMON-CLI-skill-essentials.md § Finding Workspaces and Items](../../common/COMMON-CLI-skill-essentials.md#finding-workspaces-and-items).
+
+**Finding things fast.** The shared docs live in the plugin-root `common/` folder — from this skill's folder that is `../../common/`, never `skills/common/`. To look something up in a doc you already know, open its linked section with `view`; if you must grep, ask for the matching lines (`-n` with a few lines of context). A filename-only grep on a file you already know wastes a call.
+
+**Sign-in and REST:** see [COMMON-CLI-skill-essentials.md § Sign-in and REST](../../common/COMMON-CLI-skill-essentials.md#sign-in-and-rest); for SQL database connections see [§ SQL Database Connection](../../common/COMMON-CLI-skill-essentials.md#sql-database-connection).
 
 | Task | Reference | Notes |
 |---|---|---|
-| Finding Workspaces and Items in Fabric | [COMMON-CLI.md](../../common/COMMON-CLI.md#finding-workspaces-and-items-in-fabric) | **Mandatory** -- read before resolving any workspace or item id |
+| Finding Workspaces and Items in Fabric | [COMMON-CLI.md](../../common/COMMON-CLI.md#finding-workspaces-and-items-in-fabric) | Pagination and JMESPath filtering detail |
 | Fabric Topology & Key Concepts | [COMMON-CORE.md](../../common/COMMON-CORE.md#fabric-topology--key-concepts) | Item types, workspaces, capacities |
 | Environment URLs | [COMMON-CORE.md](../../common/COMMON-CORE.md#environment-urls) | Sovereign / non-public cloud hosts |
 | Authentication & Token Acquisition | [COMMON-CORE.md](../../common/COMMON-CORE.md#authentication--token-acquisition) | Wrong audience = 401; read before any auth issue |

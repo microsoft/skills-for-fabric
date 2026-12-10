@@ -3,7 +3,7 @@
 #     apm install microsoft/skills-for-fabric --skill git-integration-operations-cli
 
 name: git-integration-operations-cli
-version: 0.1.1
-description: "Runs the Fabric Git integration lifecycle through fab api or az rest, including connecting a workspace to Azure DevOps or GitHub, committing, updating from Git, reading sync status, resolving conflicts, disconnecting a..."
+version: 0.1.2
+description: "Runs Fabric Git integration via fab api or az rest: connect a workspace to Azure DevOps or GitHub, commit, update from Git, sync status, conflict resolution, disconnect, and service-principal sync automation."
 author: Microsoft Fabric
 license: MIT

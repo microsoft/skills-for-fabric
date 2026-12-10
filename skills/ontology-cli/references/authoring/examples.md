@@ -83,7 +83,7 @@ az rest --method POST \
   --body @/tmp/create_onto.json
 ```
 
-> Poll `https://api.fabric.microsoft.com/v1/operations/{operationId}` (capture `x-ms-operation-id` via `--verbose`) until `Succeeded`, then resolve `ONTO_ID` by listing `Ontology` items in the workspace. Do not poll the raw `Location` header (analysis.windows.net redirect). See [COMMON-CLI.md § Long-Running Operations (LRO) Pattern](../../../../common/COMMON-CLI.md#long-running-operations-lro-pattern).
+> Poll `https://api.fabric.microsoft.com/v1/operations/{operationId}` (capture `x-ms-operation-id` via `--verbose`) until `Succeeded`, then resolve `ONTO_ID` by listing `Ontology` items in the workspace. Do not poll the raw `Location` header (analysis.windows.net redirect). See [COMMON-CLI-recipes.md § Long-Running Operations (LRO) Pattern](../../../../common/COMMON-CLI-recipes.md#long-running-operations-lro-pattern).
 
 ---
 

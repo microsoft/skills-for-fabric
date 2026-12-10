@@ -3,7 +3,7 @@
 #     apm install microsoft/skills-for-fabric --skill sqldb-cli
 
 name: sqldb-cli
-version: 0.1.1
-description: "Explains and operates Fabric SQL databases (OLTP): T-SQL/sqlcmd, AI_GENERATE_CHUNKS/AI_GENERATE_EMBEDDINGS guidance, temporal/vector queries, schema/dacpac deployment, and Query Store/blocking/regressed-plan diagnosis."
+version: 0.1.3
+description: "Explains and operates Fabric SQL databases (OLTP): T-SQL/sqlcmd, AI_GENERATE_CHUNKS/AI_GENERATE_EMBEDDINGS, temporal/vector queries, schema changes and dacpac deployment, Query Store/blocking/regressed-plan diagnosis."
 author: Microsoft Fabric
 license: MIT

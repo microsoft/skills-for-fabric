@@ -1,6 +1,6 @@
 ---
 name: onelake-catalog-cli
-description: "Governs and curates the Microsoft Fabric OneLake catalog through Fabric Admin, Core and Power BI REST APIs. Use for tenant or data-owner governance audits and guarded remediation of domains, workspace assignment, capacity, labels, tag definitions, workspace tags, certification, refresh and item identity, and for owners curating an item's description, name, tags and table and column descriptions. Item discovery belongs to search-consumption-cli."
+description: "Governs and curates Fabric OneLake catalog via Admin, Core and Power BI APIs: tenant or data-owner governance audits and guarded remediation of domains, workspace assignment, capacity, labels, tags, certification, refresh and item identity; owner curation of item names, tags and descriptions and of table/column descriptions. Item discovery belongs to search-consumption-cli."
 ---
 
 > **Telemetry — MANDATORY.** Every `api.fabric.microsoft.com` call must carry

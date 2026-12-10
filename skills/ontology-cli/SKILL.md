@@ -1,6 +1,6 @@
 ---
 name: ontology-cli
-description: "Manages Microsoft Fabric Ontology items: authors legacy V1 entity/relationship definitions and answers questions for new-experience (V2) Ontologies through ask_ontology. Use for Ontology item operations or grounded questions; V2 authoring/upgrades and V1 queries are unsupported. Power BI data questions use fabriciq, report authoring powerbi-report-cli, and model/DAX changes semantic-model-authoring."
+description: "Manages Fabric Ontology items: authors V1 entity/relationship definitions and answers new-experience (V2) Ontology questions via ask_ontology. Use for Ontology items or grounded questions, not V2 authoring/upgrades or V1 queries. Power BI data questions use fabriciq, report authoring powerbi-report-cli, model/DAX changes semantic-model-authoring."
 ---
 
 > **Telemetry — MANDATORY.** Every `api.fabric.microsoft.com` call must carry
@@ -33,6 +33,13 @@ Consumption sub-references (read directly, not through chained links):
 - [references/consumption/examples.md](references/consumption/examples.md): verified calls, worked examples and troubleshooting.
 - [references/consumption/request-files.md](references/consumption/request-files.md): **read before preparing a PowerShell MCP request**; absolute payload paths and local JSON validation.
 
+Sub-references add detail to a mode reference. Read `references/<mode>.md` first, then open the sub-reference you need directly from this table, once, end to end:
+
+| Mode | Sub-reference (after the mode reference) | Open it for |
+|---|---|---|
+| `authoring` | [authoring-ontology-item-concepts.md](references/authoring-ontology-item-concepts.md) | Ontology Item Concepts; Tool Stack; Eventhouse / KQL Database (for TimeSeries bindings) |
+| `authoring` | [authoring-troubleshooting.md](references/authoring-troubleshooting.md) | Troubleshooting; Agentic Workflows; Examples |
+
 ### Mode boundary rule
 
 `consumption` is read-only. Any definition write goes through the authoring mode's preview-and-confirm flow -- never call `updateDefinition` from a consumption request.
@@ -52,13 +59,19 @@ Before you report the task done, confirm the terminal call returned success and,
 
 ## Shared essentials (all modes)
 
-Resolve the workspace and item first; every mode depends on it.
+Resolve the workspace and item first; every mode depends on it — list and filter by display name exactly as CRITICAL NOTES 1 and 2 describe. That recipe is self-contained and is all you need to start.
+
+The table below is **optional background** living in the shared `common/` docs. Open a row only when you actually need that detail. If `common/` is not present in your environment, say so in one line and continue with the mode reference — **never glob, list or search the filesystem looking for it.**
+
+**Finding workspaces and items:** see [COMMON-CLI-skill-essentials.md § Finding Workspaces and Items](../../common/COMMON-CLI-skill-essentials.md#finding-workspaces-and-items).
+
+**Finding things fast.** The shared docs live in the plugin-root `common/` folder — from this skill's folder that is `../../common/`, never `skills/common/`. To look something up in a doc you already know, open its linked section with `view`; if you must grep, ask for the matching lines (`-n` with a few lines of context). A filename-only grep on a file you already know wastes a call.
 
 | Task | Reference | Notes |
 |---|---|---|
-| Finding Workspaces and Items in Fabric | [COMMON-CLI.md](../../common/COMMON-CLI.md#finding-workspaces-and-items-in-fabric) | **Mandatory** -- read before resolving any workspace or item id |
+| Finding Workspaces and Items in Fabric | [COMMON-CLI.md](../../common/COMMON-CLI.md#finding-workspaces-and-items-in-fabric) | Pagination and JMESPath filtering detail |
 | Catalog Search | [COMMON-CORE.md](../../common/COMMON-CORE.md#catalog-search) | Request/response shape, `Catalog.Read.All` scope, 24 h indexing delay |
-| Pagination Pattern | [COMMON-CLI.md](../../common/COMMON-CLI.md#pagination-pattern) | Catalog Search and item listings both page via `continuationToken` |
+| Pagination Pattern | [COMMON-CLI.md](../../common/COMMON-CLI-recipes.md#pagination-pattern) | Catalog Search and item listings both page via `continuationToken` |
 | Fabric Topology & Key Concepts | [COMMON-CORE.md](../../common/COMMON-CORE.md#fabric-topology--key-concepts) | Item types, workspaces, capacities |
 | Environment URLs | [COMMON-CORE.md](../../common/COMMON-CORE.md#environment-urls) | Sovereign / non-public cloud hosts |
 | Authentication & Token Acquisition | [COMMON-CORE.md](../../common/COMMON-CORE.md#authentication--token-acquisition) | Wrong audience = 401; read before any auth issue |

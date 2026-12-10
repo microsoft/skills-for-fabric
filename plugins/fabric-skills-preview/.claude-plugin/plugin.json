@@ -1,0 +1,15 @@
+{
+  "name": "fabric-skills-preview",
+  "description": "Optional preview capabilities for Microsoft Fabric. Empty foundation; capabilities are added separately.",
+  "version": "0.3.25",
+  "license": "MIT",
+  "repository": "https://github.com/microsoft/skills-for-fabric",
+  "keywords": [
+    "fabric",
+    "microsoft-fabric",
+    "preview"
+  ],
+  "skills": [],
+  "agents": [],
+  "mcpServers": {}
+}

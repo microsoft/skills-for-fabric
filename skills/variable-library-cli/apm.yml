@@ -3,7 +3,7 @@
 #     apm install microsoft/skills-for-fabric --skill variable-library-cli
 
 name: variable-library-cli
-version: 0.1.0
-description: "Manages Fabric Variable Library items, including definitions, libraryVariables and valueSets overrides."
+version: 0.1.2
+description: "Manages Fabric Variable Library items: definitions, libraryVariables and valueSets overrides; which consumers can reference a variable and with what syntax (pipelines, notebooks via notebookutils variableLibrary..."
 author: Microsoft Fabric
 license: MIT

@@ -1,6 +1,6 @@
 ---
 name: databricks-migration
-description: "Ports existing Databricks notebooks and jobs to Fabric, covering dbutils to notebookutils, secret scopes to Key Vault, DBFS to OneLake, Unity Catalog mapping to schema-enabled Lakehouses, Jobs and Delta Live Tables to Spark Job Definitions and Pipelines, and Photon to the Native Execution Engine. Use whenever Databricks code has to be converted. For Fabric notebook code that is not being migrated, use spark-cli."
+description: "Ports Databricks notebooks and jobs to Fabric: dbutils to notebookutils, secret scopes to Key Vault, DBFS to OneLake, Unity Catalog to schema-enabled Lakehouses, Jobs/Delta Live Tables to Spark Job Definitions and Pipelines, Photon to Native Execution Engine. Use to convert Databricks code; non-migration Fabric notebook code belongs to spark-cli."
 ---
 
 > **Telemetry — MANDATORY.** Every `api.fabric.microsoft.com` call must carry
