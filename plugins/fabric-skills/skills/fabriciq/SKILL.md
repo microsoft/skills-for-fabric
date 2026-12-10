@@ -1,6 +1,6 @@
 ---
 name: fabriciq
-description: "Answers natural-language business questions over existing Power BI reports and semantic models through the FabricIQ MCP endpoint, discovering artifacts, resolving entities, generating the DAX itself, and returning a plain-language answer. Use when the user asks a data question, including one that says to query the model directly. For DAX the user supplies, or measures to save, use semantic-model-authoring."
+description: "Answers natural-language business questions over existing Power BI reports and semantic models via FabricIQ MCP: discovers artifacts, resolves entities, writes its own DAX, and answers in plain language. Use for any data question, even one asking to query the model directly. For user-supplied DAX or measures to save, use semantic-model-authoring."
 ---
 
 > **CRITICAL NOTES**

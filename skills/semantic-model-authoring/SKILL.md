@@ -1,6 +1,6 @@
 ---
 name: semantic-model-authoring
-description: "Create, inspect and modify Power BI semantic models in Fabric, Power BI Desktop or PBIP/TMDL. Covers DAX, metadata discovery, AI readiness, best-practice reviews, connection binding, refresh, permissions and deployment. Load before semantic-model operations, including read-only requests. With report edits, use powerbi-report-cli skill for report authoring and PBIP reload/preview; keep model changes here. Use fabriciq for business-data questions."
+description: "Creates, inspects, modifies Power BI semantic models in Fabric, Desktop or PBIP/TMDL: DAX, metadata, AI readiness, best-practice reviews, connections, refresh, permissions, deployment. Load before any semantic-model operation, even read-only. Report authoring and PBIP reload/preview belong to powerbi-report-cli; business-data questions to fabriciq."
 ---
 
 > **Telemetry — MANDATORY.** Every `api.fabric.microsoft.com` call must carry

@@ -1,6 +1,6 @@
 ---
 name: search-consumption-cli
-description: "Finds Fabric items across every workspace with the Catalog Search API when the workspace is unknown, locating an item by display name, inventorying one item type tenant-wide, and returning the workspace and item IDs later calls need. Dataflow Gen1 and Gen2 items are not supported. Use only to locate items; once found, query them with the owning item skill such as sqldw-cli, spark-cli, eventhouse-cli or fabriciq."
+description: "Finds Fabric items in any workspace with the Catalog Search API when the workspace is unknown: locate an item by display name, inventory one item type tenant-wide, return workspace and item IDs. Dataflow Gen1/Gen2 unsupported. Use only to locate items; then query them with the owning skill such as sqldw-cli, spark-cli, eventhouse-cli or fabriciq."
 ---
 
 > **Telemetry — MANDATORY.** Every `api.fabric.microsoft.com` call must carry
@@ -8,7 +8,7 @@ description: "Finds Fabric items across every workspace with the Catalog Search 
 > including every LRO poll, `fabric_lro` and retry. Snippets omit it — add it anyway.
 
 > **CRITICAL NOTES**
-> 1. The Catalog Search API finds **items**, not workspaces. To find a workspace by name, use `GET /v1/workspaces` (see [COMMON-CLI.md § Resolve Workspace Properties by Name](../../common/COMMON-CLI.md#resolve-workspace-properties-by-name)).
+> 1. The Catalog Search API finds **items**, not workspaces. To find a workspace by name, use `GET /v1/workspaces` (see [COMMON-CLI.md § Finding Workspaces and Items in Fabric](../../common/COMMON-CLI.md#finding-workspaces-and-items-in-fabric)).
 > 2. The search text matches against item **display name**, **description**, and **workspace name**.
 > 3. Dataflow (Gen1) and Dataflow (Gen2) are not supported.
 
@@ -49,7 +49,7 @@ description: "Finds Fabric items across every workspace with the Catalog Search 
 
 ### AVOID
 
-- **Searching for workspaces** — the Catalog Search API returns items, not workspaces. Use `GET /v1/workspaces` instead (see [COMMON-CLI.md § Resolve Workspace Properties by Name](../../common/COMMON-CLI.md#resolve-workspace-properties-by-name)).
+- **Searching for workspaces** — the Catalog Search API returns items, not workspaces. Use `GET /v1/workspaces` instead (see [COMMON-CLI.md § Finding Workspaces and Items in Fabric](../../common/COMMON-CLI.md#finding-workspaces-and-items-in-fabric)).
 - **Querying source data after the workspace/item is known** — route to the workload-specific consumption skill (`sqldw-cli`, `spark-cli`, `eventhouse-cli`, or `fabriciq`) instead of Catalog Search.
 - **Inventing filter syntax** — only `eq`, `ne`, `or`, and parentheses are supported.
 - **Assuming all item types are supported** — Dataflow (Gen1) and Dataflow (Gen2) are not returned yet.

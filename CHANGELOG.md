@@ -4,6 +4,22 @@ User-facing changes for the public Microsoft Fabric Skills release.
 
 ## [Unreleased]
 
+## [0.3.25] - 2026-12-10
+
+
+### Added
+- **`fabric-iq`** -- new focused plugin combining existing `fabriciq`
+  exploration with the new `context-authoring-cli` skill. `context-authoring-cli`
+  ships only in `fabric-iq`; `fabric-skills` keeps `fabriciq`.
+- **`context-authoring-cli`** -- create and manage semantic-model topics,
+  or distill topic guidance from model metadata, Verified Answers, reports,
+  and Fabric apps.
+- **`context-authoring-cli`** -- author SQL, DAX, and KQL query templates
+  for a Data Agent's existing data sources. Templates are saved on the
+  Data Agent, not on the semantic model.
+- **`context-authoring-cli`** -- its helper scripts need only Python 3 and the
+  Azure CLI, so the skill also runs in Linux environments without PowerShell.
+
 ## [0.3.24] - 2026-12-03
 
 

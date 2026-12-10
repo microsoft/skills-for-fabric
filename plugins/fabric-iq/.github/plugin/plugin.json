@@ -1,0 +1,49 @@
+{
+  "$schema": "https://json-schema.org/draft-07/schema",
+  "name": "fabric-iq",
+  "description": "Microsoft Fabric data exploration and AI context authoring: semantic-model topics and Data Agent query templates",
+  "version": "0.3.25",
+  "license": "MIT",
+  "repository": "https://github.com/microsoft/skills-for-fabric",
+  "keywords": [
+    "fabric",
+    "microsoft-fabric",
+    "fabriciq",
+    "context-authoring",
+    "semantic-model",
+    "data-agent",
+    "query-template",
+    "topic"
+  ],
+  "skills": [
+    "./skills/fabriciq",
+    "./skills/context-authoring-cli"
+  ],
+  "agents": [],
+  "mcpServers": {
+    "powerbi-authoring-export": {
+      "type": "http",
+      "url": "https://api.fabric.microsoft.com/v1/mcp/powerbi/authoring",
+      "tools": [
+        "model_operations"
+      ]
+    },
+    "FabricIQ": {
+      "type": "http",
+      "url": "https://fabriciq.svc.cloud.microsoft/v1/mcp/fabriciq",
+      "headers": {
+        "X-VARIANTS": "Fabric.Routing.FabricIQ.V1"
+      },
+      "tools": [
+        "*"
+      ]
+    },
+    "fabric-sqlendpoint": {
+      "type": "http",
+      "url": "https://api.fabric.microsoft.com/v1/mcp/dataPlane/sqlEndpoint",
+      "tools": [
+        "execute_query"
+      ]
+    }
+  }
+}

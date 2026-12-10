@@ -9,7 +9,7 @@
 # materialises, so a single installed skill keeps every shared reference.
 
 name: skills-for-fabric
-version: 0.3.24
+version: 0.3.25
 description: Microsoft Fabric skills for AI coding agents, with shared reference material.
 author: Microsoft Fabric
 license: MIT
@@ -35,6 +35,12 @@ dependencies:
       url: https://api.fabric.microsoft.com/v1/mcp/dataPlane/sqlEndpoint
       tools:
         - "execute_query"
+    - name: powerbi-authoring-export
+      registry: false
+      transport: http
+      url: https://api.fabric.microsoft.com/v1/mcp/powerbi/authoring
+      tools:
+        - "model_operations"
     - name: powerbi-modeling-mcp
       registry: false
       transport: stdio

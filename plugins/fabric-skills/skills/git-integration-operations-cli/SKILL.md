@@ -1,6 +1,6 @@
 ---
 name: git-integration-operations-cli
-description: "Runs the Fabric Git integration lifecycle through fab api or az rest, including connecting a workspace to Azure DevOps or GitHub, committing, updating from Git, reading sync status, resolving conflicts, disconnecting a connected workspace, and automating sync with a service principal. For stage promotion use deployment-pipelines-authoring-cli. Branch switching, fab deploy, fabric-cicd and cross-workspace rebinding are out of scope."
+description: "Runs Fabric Git integration via fab api or az rest: connect a workspace to Azure DevOps or GitHub, commit, update from Git, sync status, conflict resolution, disconnect, and service-principal sync automation. Stage promotion belongs to deployment-pipelines-authoring-cli. Not branch switching, fab deploy, fabric-cicd or cross-workspace rebinding."
 metadata:
   maturity: experimental
   owner: yaron

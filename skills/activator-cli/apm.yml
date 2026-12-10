@@ -3,7 +3,7 @@
 #     apm install microsoft/skills-for-fabric --skill activator-cli
 
 name: activator-cli
-version: 0.1.2
-description: "Creates and inspects Fabric Activator (Reflex) alerts: rules, their data sources, conditions, and the Teams or email action they fire, plus decoding an existing ReflexEntities definition and reporting when rules fired..."
+version: 0.1.4
+description: "Creates and inspects Fabric Activator (Reflex) alerts: rules, data sources, conditions, Teams or email actions, decoding ReflexEntities definitions, and activation history of when rules fired."
 author: Microsoft Fabric
 license: MIT

@@ -3,7 +3,7 @@
 #     apm install microsoft/skills-for-fabric --skill databasehub-cli
 
 name: databasehub-cli
-version: 0.1.0
-description: "Analyzes Database Hub inventory, health, and security posture through Entra-authenticated Fabric APIs."
+version: 0.1.1
+description: "Analyzes Database Hub data estate inventory, health, performance, and database security posture."
 author: Microsoft Fabric
 license: MIT

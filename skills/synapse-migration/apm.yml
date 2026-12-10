@@ -3,8 +3,8 @@
 #     apm install microsoft/skills-for-fabric --skill synapse-migration
 
 name: synapse-migration
-version: 0.1.97
-description: "Converts Synapse workspaces to Fabric: Spark items, Lake Databases, Linked Services, and Dedicated SQL Pool schema/procedures for Lakehouse or Warehouse."
+version: 0.1.99
+description: "Converts Synapse workspaces to Fabric: Spark items, Lake Databases, Linked Services, and Dedicated SQL Pool to Lakehouse or Warehouse (schema/procedures)."
 author: Microsoft Fabric
 license: MIT
 

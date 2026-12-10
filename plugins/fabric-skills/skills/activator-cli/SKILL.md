@@ -1,6 +1,6 @@
 ---
 name: activator-cli
-description: "Creates and inspects Fabric Activator (Reflex) alerts: rules, their data sources, conditions, and the Teams or email action they fire, plus decoding an existing ReflexEntities definition and reporting when rules fired (activation history). Choose it whenever someone wants to be told, or something done, when values cross a threshold. The pipeline delivering those values is eventstream-cli."
+description: "Creates and inspects Fabric Activator (Reflex) alerts: rules, data sources, conditions, Teams or email actions, decoding ReflexEntities definitions, and activation history of when rules fired. Choose it whenever someone wants to be told, or something done, when values cross a threshold. The pipeline delivering those values is eventstream-cli."
 ---
 
 > **Telemetry — MANDATORY.** Every `api.fabric.microsoft.com` call must carry
@@ -26,6 +26,12 @@ The reference is needed to *act*, not to *ask*. If the request is under-specifie
 |---|---|---|---|
 | `authoring` | creates, updates, configures or deletes an Activator item, rule, source or action | create an alert, create an activator, create a reflex, notify me when, let me know when, take action when, send me an email when, send a teams message when, run a pipeline when, update an alert, delete an alert | [references/authoring.md](references/authoring.md) |
 | `consumption` | lists, inspects, decodes or explains existing Activators, rules, sources or actions, or reports when rules fired | show my alerts, what alerts do I have, list activators, inspect this alert, show me the rule, show me the source, get reflex definition, why does this alert fire, when did my alert fire, activation history, how often did this rule fire | [references/consumption.md](references/consumption.md); for when rules fired, [references/consumption/activation-history.md](references/consumption/activation-history.md) instead |
+
+Sub-references hold detail only; they do NOT replace the mode reference. Read the mode reference from the table above first, then open a sub-reference below only when that reference points you to it, once, end to end. The one exception is the table's direct route for when rules fired: read `references/consumption/activation-history.md` **instead of** `references/consumption.md`.
+
+| Mode | Sub-reference (after the mode reference) | Open it for |
+|---|---|---|
+| `authoring` | [authoring-tool-stack.md](references/authoring-tool-stack.md) | Tool Stack; Connection; Item CRUD |
 
 ### Mode boundary rule
 

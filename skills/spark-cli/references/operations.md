@@ -29,14 +29,14 @@ The TOC is grouped by purpose. Start at **Diagnostic Workflows** when triaging a
 | Task | Reference | Notes |
 |---|---|---|
 | Tool Selection Rationale | [COMMON-CLI.md § Tool Selection Rationale](../../../common/COMMON-CLI.md#tool-selection-rationale) ||
-| Finding Workspaces and Items in Fabric | [COMMON-CLI.md § Finding Workspaces and Items in Fabric](../../../common/COMMON-CLI.md#finding-workspaces-and-items-in-fabric) | **Mandatory** — *READ link first* [needed for finding workspace id by its name or item id by its name, item type, and workspace id] |
+| Finding Workspaces and Items in Fabric | [COMMON-CLI.md § Finding Workspaces and Items in Fabric](../../../common/COMMON-CLI.md#finding-workspaces-and-items-in-fabric) | Pagination and JMESPath filtering detail. The CRITICAL NOTES recipe in SKILL.md is enough to resolve workspace and item IDs; never search the filesystem for this file. |
 | Authentication Recipes | [COMMON-CLI.md § Authentication Recipes](../../../common/COMMON-CLI.md#authentication-recipes) | `az login` flows and token acquisition |
 | Fabric Control-Plane API via `az rest` | [COMMON-CLI.md § Fabric Control-Plane API via az rest](../../../common/COMMON-CLI.md#fabric-control-plane-api-via-az-rest) | **Always pass `--resource https://api.fabric.microsoft.com`** or `az rest` fails |
-| Pagination Pattern | [COMMON-CLI.md § Pagination Pattern](../../../common/COMMON-CLI.md#pagination-pattern) ||
-| Long-Running Operations (LRO) Pattern | [COMMON-CLI.md § Long-Running Operations (LRO) Pattern](../../../common/COMMON-CLI.md#long-running-operations-lro-pattern) ||
+| Pagination Pattern | [COMMON-CLI-recipes.md § Pagination Pattern](../../../common/COMMON-CLI-recipes.md#pagination-pattern) ||
+| Long-Running Operations (LRO) Pattern | [COMMON-CLI-recipes.md § Long-Running Operations (LRO) Pattern](../../../common/COMMON-CLI-recipes.md#long-running-operations-lro-pattern) ||
 | Gotchas & Troubleshooting (CLI-Specific) | [COMMON-CLI.md § Gotchas & Troubleshooting (CLI-Specific)](../../../common/COMMON-CLI.md#gotchas--troubleshooting-cli-specific) | `az rest` audience, shell escaping, token expiry |
-| Quick Reference: `az rest` Template | [COMMON-CLI.md § Quick Reference: az rest Template](../../../common/COMMON-CLI.md#az-rest-template) ||
-| Quick Reference: Token Audience / CLI Tool Matrix | [COMMON-CLI.md § Quick Reference: Token Audience ↔ CLI Tool Matrix](../../../common/COMMON-CLI.md#token-audience--cli-tool-matrix) | Which `--resource` + tool for each service |
+| Quick Reference: `az rest` Template | [COMMON-CLI-quick-reference.md § Quick Reference: az rest Template](../../../common/COMMON-CLI-quick-reference.md#az-rest-template) ||
+| Quick Reference: Token Audience / CLI Tool Matrix | [COMMON-CLI-quick-reference.md § Quick Reference: Token Audience ↔ CLI Tool Matrix](../../../common/COMMON-CLI-quick-reference.md#token-audience--cli-tool-matrix) | Which `--resource` + tool for each service |
 
 ### 3. Spark Sessions, Notebooks & Jobs (background)
 
@@ -120,7 +120,7 @@ The TOC is grouped by purpose. Start at **Diagnostic Workflows** when triaging a
 - Always check the Spark Advisor API before reading raw logs — it often identifies the root cause immediately
 - Use monitoring APIs (no active session required) before attempting Livy-based diagnostics
 - Poll job/session status with 10–30 second intervals; timeout diagnostics after 30 minutes
-- Always include the Notebook Snapshot URL in diagnostic output — it has the longest retention and enables cell-level inspection in the Fabric UI
+- Always include the Notebook Snapshot URL in diagnostic output — it has the longest retention and enables cell-level inspection in the Fabric UI. Build it as `https://app.powerbi.com/workloads/de-ds/sparkmonitor/{notebookId}/{livyId}?trident=1&experience=power-bi&ctid={tenantId}&tab=related` (`livyId` from the job instance's Livy session, `ctid` = tenant ID). Fill in the resolved IDs whenever you have them; show these placeholders only in offline examples or when an ID is genuinely unavailable
 
 ### PREFER
 
@@ -155,53 +155,9 @@ The TOC is grouped by purpose. Start at **Diagnostic Workflows** when triaging a
 
 ---
 
-## Examples
+## Examples and Quick Start
 
-### Example 1: Diagnose a Failed Notebook
-
-User prompt: *"Why did my notebook ETL_Daily fail in workspace Production?"*
-
-Agent workflow:
-1. Resolves workspace → `workspaceId`, item → `itemId` (Notebook)
-2. Lists recent Livy sessions, auto-picks the Failed session
-3. Queries Spark Advisor → finds `TaskError: OutOfMemoryError` on executor
-4. Queries `/stages` → confirms data skew (12× max/median ratio in stage 5)
-5. Presents report with HIGH findings + fix recommendations
-
-### Example 2: Triage Stuck Livy Session
-
-User prompt: *"My Livy session abc-1234 is stuck in starting state"*
-
-Agent workflow:
-1. Uses session ID directly, queries session state
-2. Lists all workspace sessions → detects 8 concurrent sessions (capacity pressure)
-3. Checks Livy log → no errors, just queued
-4. Reports: capacity contention, recommends waiting or cancelling idle sessions
-
-### Example 3: Pipeline Failure Root Cause
-
-User prompt: *"Diagnose pipeline run 5678 in workspace Analytics"*
-
-Agent workflow:
-1. Resolves pipeline, calls `queryActivityRuns` for run 5678
-2. Finds 2 Notebook activities: one Succeeded, one Failed
-3. Extracts `output.result.error.{ename, evalue, traceback}` from failed activity
-4. Constructs Notebook Snapshot URL for cell-level inspection
-5. Presents error details + snapshot link + suggested fix
-
----
-
-## Quick Start
-
-### Environment Setup
-
-Apply environment detection from [COMMON-CLI.md](../../../common/COMMON-CLI.md#authentication-recipes) to set:
-- `$FABRIC_API_BASE` and `$FABRIC_RESOURCE_SCOPE`
-- `$FABRIC_API_URL` and `$LIVY_API_PATH` for Livy operations
-
-**Authentication**: Use token acquisition from [COMMON-CLI.md § Authentication Recipes](../../../common/COMMON-CLI.md#authentication-recipes).
-
----
+Worked examples (failed notebook, stuck Livy session, pipeline root cause) and environment setup: [operations/examples.md](operations/examples.md).
 
 ## Automated Diagnostic Workflow
 

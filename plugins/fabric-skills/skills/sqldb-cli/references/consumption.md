@@ -27,7 +27,7 @@ For Fabric topology, capacity, OneLake, auth, control-plane REST, jobs see [COMM
 
 ## Tool Stack
 
-Prerequisites, installation, and CLI authentication/setup belong in [COMMON-CLI.md](../../../common/COMMON-CLI.md). Use that guide before running the commands in this skill.
+Sign-in, `az rest` and the `sqlcmd` connection are summarized in SKILL.md (Shared essentials). Open [COMMON-CLI.md](../../../common/COMMON-CLI.md) only for installation or CI/CD auth detail.
 
 | Tool | Role |
 |---|---|
@@ -52,7 +52,7 @@ For workspace/item resolution, endpoint discovery, and shared `sqlcmd` connectio
 
 ### Connection guidance
 
-For `sqlcmd` connection setup, authentication modes, connection-string patterns, and CI/CD auth examples, use the shared guidance in `common/COMMON-CLI.md` instead of copying setup templates into this skill.
+Connect with `sqlcmd -S <server> -d "<database>" -G` (server and database from the SQL bullet in SKILL.md Shared essentials). CI/CD and other auth modes are in `common/COMMON-CLI.md`.
 
 For SQLDB-specific consumption in this skill, assume the connection inputs are already known:
 - `serverFqdn`
@@ -60,11 +60,11 @@ For SQLDB-specific consumption in this skill, assume the connection inputs are a
 
 ```bash
 # One-shot query against the discovered SQL database
-sqlcmd <connection/auth args from common/COMMON-CLI.md> \
+sqlcmd -S <server> -d "<database>" -G \
   -Q "SELECT TOP 10 * FROM dbo.Orders"
 
 # Run a saved query file for sqldb exploration
-sqlcmd <connection/auth args from common/COMMON-CLI.md> \
+sqlcmd -S <server> -d "<database>" -G \
   -i my_query.sql
 ```
 
@@ -120,7 +120,7 @@ For CLI-specific issues: [COMMON-CLI.md](../../../common/COMMON-CLI.md) Gotchas 
 - **Refuse all writes** — this is a read-only skill. Never run `INSERT` / `UPDATE` / `DELETE` / `MERGE` / `TRUNCATE` or any DDL (`CREATE` / `ALTER` / `DROP`). Inform the user it is read-only and route write/schema requests to [sqldb-cli authoring mode](authoring.md).
 - **Always `-d <DatabaseName>`** — FQDN alone is insufficient.
 - **Always `-G` or `--authentication-method`** — SQL auth not supported on Fabric.
-- **Follow [COMMON-CLI.md](../../../common/COMMON-CLI.md) authentication guidance first** — keep Microsoft Entra / CLI auth prerequisites centralized there instead of repeating `az` login steps here.
+- **Confirm the CLI session first** (`az account show`; see SKILL.md Shared essentials) — Microsoft Entra / CI/CD auth detail stays in `common/COMMON-CLI.md`.
 - **Use SQL analytics endpoint for cross-database queries** — three-part naming fails on the OLTP endpoint.
 - **Respect RLS** — query as end-user identity to test row-level security policies.
 - **`SET NOCOUNT ON;`** in scripts — suppresses row-count messages that corrupt output.

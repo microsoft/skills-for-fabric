@@ -1,12 +1,6 @@
 ---
 name: project-osmos
-description: >
-  Orchestrate Project Osmos Fabric/OneLake outcomes as one task, with medallion
-  builds and task-splitting advice. Manage status, messages, cancellation, Resume
-  and deletion, plus offline request plans. Select for explicit Osmos requests
-  and every saved-task control turn, including bare Resume. Completed Resume
-  requires /run after checks. Not local agents or non-Osmos design. Triggers: "Project Osmos",
-  "resume my Osmos task", "split my Osmos task".
+description: "Orchestrates Project Osmos Fabric/OneLake outcomes as one task, with medallion builds and task-splitting advice: status, messages, cancel, Resume, delete, offline request plans. Select for explicit Osmos requests and every saved-task control turn, even bare Resume. Completed Resume requires /run after checks. Not local agents or non-Osmos design."
 ---
 
 > **Telemetry — MANDATORY.** Every `api.fabric.microsoft.com` call must carry

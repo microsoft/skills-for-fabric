@@ -3,7 +3,7 @@
 #     apm install microsoft/skills-for-fabric --skill search-consumption-cli
 
 name: search-consumption-cli
-version: 0.1.0
-description: "Finds Fabric items across every workspace with the Catalog Search API when the workspace is unknown, locating an item by display name, inventorying one item type tenant-wide, and returning the workspace and item IDs..."
+version: 0.1.2
+description: "Finds Fabric items in any workspace with the Catalog Search API when the workspace is unknown: locate an item by display name, inventory one item type tenant-wide, return workspace and item IDs."
 author: Microsoft Fabric
 license: MIT

@@ -35,7 +35,7 @@ For Fabric topology, capacity, OneLake, auth, control-plane REST, jobs see [COMM
 | `az` CLI | Fabric REST for endpoint discovery and database creation. | See [COMMON-CLI.md](../../../common/COMMON-CLI.md) for Azure CLI authentication and token setup. |
 | `jq` | Parse JSON from `az rest`. | See [COMMON-CLI.md](../../../common/COMMON-CLI.md) for shared CLI/tooling prerequisites. |
 
-> **Agent check** — before first operation, confirm the required CLI tools and authentication are already configured by following the shared setup guidance in [COMMON-CLI.md](../../../common/COMMON-CLI.md). Do not duplicate install or `az login` steps in this skill.
+> **Agent check** — before first operation, confirm `az account show` succeeds and `sqlcmd` is on `PATH`. The sign-in, `az rest` and `sqlcmd` essentials are in SKILL.md (Shared essentials); open [COMMON-CLI.md](../../../common/COMMON-CLI.md) only for install or CI/CD auth detail.
 
 ---
 
@@ -43,9 +43,9 @@ For Fabric topology, capacity, OneLake, auth, control-plane REST, jobs see [COMM
 
 ### Discover the SQL Database TDS Endpoint
 
-For workspace/item resolution, SQL Database endpoint discovery, and CLI connection patterns, use the shared guidance in `common/COMMON-CLI.md` and `common/COMMON-CORE.md` instead of embedding `az rest` or `sqlcmd` recipes here.
+For workspace/item resolution use the CRITICAL NOTES recipe; for SQL Database endpoint discovery and the `sqlcmd -S <server> -d "<database>" -G` connection use the SQL bullet in SKILL.md Shared essentials.
 
-> Follow the SQL Database endpoint discovery steps in [COMMON-CLI.md](../../../common/COMMON-CLI.md), then bring the discovered server FQDN and database name back into this skill for SQLDB-specific authoring and deployment tasks.
+> Discover the server FQDN and database name with the SQL bullet in SKILL.md Shared essentials (`properties.serverFqdn`, `properties.databaseName`), then use them for SQLDB-specific authoring and deployment tasks.
 
 - Use the SQL Database endpoint values returned by Fabric for the target item; do not hardcode endpoint domains or database names.
 - When generating deployment or authoring steps, treat connectivity details as inputs discovered via the shared common guidance.
@@ -111,7 +111,7 @@ For CLI-specific issues: [COMMON-CLI.md](../../../common/COMMON-CLI.md) Gotchas 
 - **Verify workspace has capacity before creating database** — call `GET /v1/workspaces/{id}` and check `capacityId`.
 - **Always `-d <DatabaseName>`** — FQDN alone is insufficient.
 - **Always `-G` or `--authentication-method`** — SQL auth not supported on Fabric.
-- **Follow [COMMON-CLI.md](../../../common/COMMON-CLI.md) authentication guidance first** — `ActiveDirectoryDefault` depends on an authenticated CLI session.
+- **Confirm the CLI session first** (`az account show`; see SKILL.md Shared essentials) — `ActiveDirectoryDefault` depends on an authenticated CLI session.
 - **Specify collation at creation** — cannot be changed after the database is created.
 - **Use SqlPackage for repeatable deployments** — extract .dacpac → publish for incremental schema changes.
 - **Use `-i file.sql`** for multi-statement batches (CREATE PROCEDURE, transactions with GO separators).

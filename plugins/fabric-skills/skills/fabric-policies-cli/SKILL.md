@@ -1,6 +1,6 @@
 ---
 name: fabric-policies-cli
-description: "Author, review and manage Microsoft Fabric governance policies and PolicySet items. Invoke before clarifying underspecified lockdown requests or missing intent, identities or scope. Discover current contracts and roles, map scenarios to rules, and execute one approved API lifecycle. Not catalog audits or KQL policies. Triggers: Fabric policy, PolicySet, governance rule, latest Fabric policies, policy contract review."
+description: "Author, review and manage Microsoft Fabric governance policies, rules and PolicySet items. Invoke before clarifying underspecified lockdown requests or missing intent, identities or scope. Discover the latest policy contracts and roles, map scenarios to rules, and execute one approved API lifecycle. Not catalog audits or KQL policies."
 ---
 
 > **Telemetry — MANDATORY.** Every `api.fabric.microsoft.com` call must carry

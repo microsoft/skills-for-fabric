@@ -46,7 +46,7 @@ All SQL is in [query-reference.md](operations/query-reference.md). Step-by-step 
 ### Performance Investigation
 - **Volatile Query Detection** ([SQL](operations/query-reference.md#volatile-query-detection-coefficient-of-variation)) — CV% > 100 = blocking, plan regression, or parameter sniffing. **First** step for intermittent slowness.
 - **Wait Category Analysis** ([SQL](operations/query-reference.md#wait-category-analysis)) — Lock vs CPU vs IO vs Memory; follow Root Cause Decision Tree.
-- **Top Resource Consumers** ([SQL](operations/query-reference.md#top-resource-consuming-queries--by-duration-last-hour)) — by duration / IO / CPU.
+- **Top Resource Consumers** ([SQL](operations/query-reference-query-store.md#top-resource-consuming-queries--by-duration-last-hour)) — by duration / IO / CPU.
 - **Recently Regressed Queries** ([SQL](operations/query-reference.md#recently-regressed-queries)) — last hour vs prior 24h.
 - **Multi-Plan Queries** ([SQL](operations/query-reference.md#multi-plan-queries-plan-instability)) — `sys.sp_query_store_force_plan` is supported but use sparingly; auto-tuning may correct over time.
 
@@ -77,7 +77,7 @@ Step-by-step orchestration. Each step links to the corresponding query in [query
 2. If sustained CPU/IO pressure → [CPU Pressure](operations/query-reference.md#cpu-pressure-investigation) or [IO Pressure](operations/query-reference.md#io-pressure-investigation).
 3. [Volatile Query Detection](operations/query-reference.md#volatile-query-detection-coefficient-of-variation).
 4. [Wait Category Analysis](operations/query-reference.md#wait-category-analysis); follow the Root Cause Decision Tree.
-5. If Lock-dominant → Workflow 3 (Blocking). If CPU/IO-dominant → [Top Resource Consumers](operations/query-reference.md#top-resource-consuming-queries--by-duration-last-hour) and [Multi-Plan Queries](operations/query-reference.md#multi-plan-queries-plan-instability).
+5. If Lock-dominant → Workflow 3 (Blocking). If CPU/IO-dominant → [Top Resource Consumers](operations/query-reference-query-store.md#top-resource-consuming-queries--by-duration-last-hour) and [Multi-Plan Queries](operations/query-reference.md#multi-plan-queries-plan-instability).
 
 ### Workflow 2: "Has performance degraded recently?"
 1. [Recently Regressed Queries](operations/query-reference.md#recently-regressed-queries) (1h vs 24h).
@@ -89,7 +89,7 @@ Step-by-step orchestration. Each step links to the corresponding query in [query
 1. [Live Blocking](operations/query-reference.md#live-blocking) (Blocked Sessions, Head Blocker, Chain).
 2. If blocking found → inspect head blocker's `open_transaction_count`, SQL text, `program_name`.
 3. If head blocker is **idle with `open_transaction_count > 0`** → application bug; fix client code (uncommitted transaction).
-4. If intermittent (no live rows) → [Setup XE Session](operations/query-reference.md#blocking--setup-extended-events-session), wait, then [Read XE Data](operations/query-reference.md#read-xe-session-data) and [Clean Up](operations/query-reference.md#clean-up-xe-session).
+4. If intermittent (no live rows) → [Setup XE Session](operations/query-reference.md#blocking--setup-extended-events-session), wait, then [Read XE Data](operations/query-reference-query-store.md#read-xe-session-data) and [Clean Up](operations/query-reference-query-store.md#clean-up-xe-session).
 5. Resolution patterns: reduce transaction scope; use RCSI for hot-row contention; check for missing indexes causing scans.
 
 ### Workflow 4: "Should I add an index?"
@@ -100,7 +100,7 @@ Step-by-step orchestration. Each step links to the corresponding query in [query
 
 ### Workflow 5: "Resource consumption baseline"
 1. [Resource Usage Overview](operations/query-reference.md#resource-usage-overview) (last 30 min).
-2. [Top Resource Consumers](operations/query-reference.md#top-resource-consuming-queries--by-duration-last-hour) by CPU (last 24h).
+2. [Top Resource Consumers](operations/query-reference-query-store.md#top-resource-consuming-queries--by-duration-last-hour) by CPU (last 24h).
 3. [Table Access Patterns](operations/query-reference.md#table-access-patterns) — identify hot tables.
 
 ---

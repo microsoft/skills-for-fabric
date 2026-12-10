@@ -3,7 +3,7 @@
 #     apm install microsoft/skills-for-fabric --skill e2e-medallion-architecture
 
 name: e2e-medallion-architecture
-version: 0.1.0
-description: "Plans and builds end-to-end Fabric data platforms on the Bronze, Silver, and Gold medallion pattern: ingestion to analytics, PySpark and Delta layers, pipeline orchestration, per-layer Spark tuning, Materialized Lake..."
+version: 0.1.1
+description: "Plans and builds end-to-end Fabric medallion (Bronze, Silver, Gold) platforms: ingestion to analytics, PySpark/Delta layers, pipeline orchestration, per-layer Spark tuning, Materialized Lake View vs notebook for..."
 author: Microsoft Fabric
 license: MIT

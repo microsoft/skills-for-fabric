@@ -1,6 +1,6 @@
 ---
 name: spark-cli
-description: "Manages Fabric Spark work, including notebook cell code with %%configure, %%sql, PySpark and notebookutils, pandas/PySpark AI Functions, named notebook runs, Livy sessions, triage of failed or OOM notebook and pipeline Spark runs, and the Materialized Lake View (MLV) lifecycle. Load it before writing MLV SQL, since CREATE MATERIALIZED LAKE VIEW and its CONSTRAINT clause are Fabric-only. KQL materialized views belong to eventhouse-cli."
+description: "Manages Fabric Spark: notebook code with %%configure, %%sql, PySpark, notebookutils, pandas/PySpark AI Functions, notebook runs, Livy sessions, failed/OOM notebook and pipeline triage, Materialized Lake View (MLV) lifecycle. Load before writing MLV SQL (Fabric-only CREATE MATERIALIZED LAKE VIEW). KQL materialized views belong to eventhouse-cli."
 ---
 
 > **Telemetry — MANDATORY.** Every `api.fabric.microsoft.com` call must carry
@@ -27,6 +27,17 @@ It is a **mode dispatcher** and contains NO procedures. Pick the mode that match
 | `consumption` | runs interactive ad-hoc PySpark in a Lakehouse Livy session -- never a notebook | create a Livy session, run calculation in Livy, PySpark, DataFrame analysis, join tables across lakehouses, Delta time-travel | [references/consumption.md](references/consumption.md) |
 | `operations` | diagnoses a FAILED, unhealthy, throttled or slow Spark notebook / pipeline / Livy run | failed notebook, Spark Livy health, Spark OOM, why is my notebook slow, job diagnostics, 430 throttling | [references/operations.md](references/operations.md) |
 | `mlv` | discovers or operates EXISTING Materialized Lake Views: Spark SQL discovery, refresh schedules, on-demand refresh, run history, cancellation, and refresh-failure classification | discover MLVs, list materialized lake views, schedule MLV, MLV run history, cancel refresh, trigger MLV refresh, diagnose MLV refresh failure | [references/mlv.md](references/mlv.md) |
+
+Sub-references add detail to a mode reference. Read `references/<mode>.md` first, then open the sub-reference you need directly from this table, once, end to end:
+
+| Mode | Sub-reference | Open it for |
+|---|---|---|
+| `authoring` | [authoring/quick-start-examples.md](references/authoring/quick-start-examples.md) | Copy-paste starters: workspace + lakehouse, schemas, MLV create/refresh, Lakehouse Livy session, Spark configs |
+| `operations` | [operations/examples.md](references/operations/examples.md) | Worked diagnosis examples and environment setup |
+| `mlv` | [mlv/schedules-and-refresh.md](references/mlv/schedules-and-refresh.md) | API payloads for schedules, execution definitions and on-demand refresh + end-to-end workflows (after `mlv.md`; a UI-only schedule answer is in `mlv.md`) |
+| `mlv` | [mlv/troubleshooting.md](references/mlv/troubleshooting.md) | API errors (400/403/404/409), tips, limitations |
+| `authoring` | [authoring/resources/materialized-lake-view-patterns-layering-patterns.md](references/authoring/resources/materialized-lake-view-patterns-layering-patterns.md) | Layering patterns |
+| `operations` | [operations/pipeline-diagnosis-step-p2--query-activity-runs.md](references/operations/pipeline-diagnosis-step-p2--query-activity-runs.md) | Step P2 — Query Activity Runs |
 
 ### Mode boundary rule
 
@@ -63,11 +74,21 @@ Before you report the task done, confirm the terminal call returned success and,
 
 ## Shared essentials (all modes)
 
-Resolve the workspace and item first; every mode depends on it.
+Resolve the workspace and item first; every mode depends on it — list and filter by display name exactly as CRITICAL NOTES 1 and 2 describe. That recipe is self-contained and is all you need to start.
+
+The table below is **optional background** living in the shared `common/` docs. Open a row only when you actually need that detail. If `common/` is not present in your environment, say so in one line and continue with the mode reference — **never glob, list or search the filesystem looking for it.**
+
+**Finding workspaces and items:** see [COMMON-CLI-skill-essentials.md § Finding Workspaces and Items](../../common/COMMON-CLI-skill-essentials.md#finding-workspaces-and-items).
+
+**Finding things fast.** The shared docs live in the plugin-root `common/` folder — from this skill's folder that is `../../common/`, never `skills/common/`. To look something up in a doc you already know, open its linked section with `view`; if you must grep, ask for the matching lines (`-n` with a few lines of context). A filename-only grep on a file you already know wastes a call.
+
+**Sign-in and REST:** see [COMMON-CLI-skill-essentials.md § Sign-in and REST](../../common/COMMON-CLI-skill-essentials.md#sign-in-and-rest).
+
+Each mode reference is sized to be read in one `view` call: read it once, end to end, and do not grep or search the skill folder for details it already links.
 
 | Task | Reference | Notes |
 |---|---|---|
-| Finding Workspaces and Items in Fabric | [COMMON-CLI.md](../../common/COMMON-CLI.md#finding-workspaces-and-items-in-fabric) | **Mandatory** -- read before resolving any workspace or item id |
+| Finding Workspaces and Items in Fabric | [COMMON-CLI.md](../../common/COMMON-CLI.md#finding-workspaces-and-items-in-fabric) | Pagination and JMESPath filtering detail |
 | Fabric Topology & Key Concepts | [COMMON-CORE.md](../../common/COMMON-CORE.md#fabric-topology--key-concepts) | Item types, workspaces, capacities |
 | Environment URLs | [COMMON-CORE.md](../../common/COMMON-CORE.md#environment-urls) | Sovereign / non-public cloud hosts |
 | Authentication & Token Acquisition | [COMMON-CORE.md](../../common/COMMON-CORE.md#authentication--token-acquisition) | Wrong audience = 401; read before any auth issue |

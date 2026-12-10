@@ -1,6 +1,6 @@
 ---
 name: dataflows-cli
-description: "Manages Fabric Dataflow Gen2 items, including creation, M editing, connections, output destinations, getDefinition and updateDefinition inspection, executeQuery, refresh history, and Gen1-to-Gen2 save-as upgrades via saveAsNativeArtifact. Use for Dataflow items or Power Query M definitions. For pipeline JSON use pipeline-migration; for Spark or Warehouse transformations use their own skills."
+description: "Manages Fabric Dataflow Gen2 items: creation, M editing, connections, output destinations, getDefinition/updateDefinition, executeQuery, refresh history, and Gen1-to-Gen2 save-as upgrades via saveAsNativeArtifact. Use for Dataflow items or Power Query M. Pipeline JSON belongs to pipeline-migration; Spark or Warehouse transforms to their own skills."
 ---
 
 > **Telemetry — MANDATORY.** Every `api.fabric.microsoft.com` call must carry
@@ -36,6 +36,24 @@ provide AI Prompt authoring, preview, persistence or refresh workflows.
 | `consumption` | reads a saved dataflow: definition, parameters, refresh history, or runs a saved/ad-hoc read-only M query and parses Arrow | getDefinition, executeQuery saved query, ad-hoc query, Arrow IPC, refresh history | [references/consumption.md](references/consumption.md) |
 | `upgrade` | upgrades a Gen1 dataflow to Gen2.1 via save-as and rebind, or assesses upgrade readiness/risk | Gen1 Gen2 readiness, saveAsNativeArtifact, clone Gen1 dataflow, upgrade risk assessment | [references/upgrade.md](references/upgrade.md) |
 
+Sub-references add detail to a mode reference. Read `references/<mode>.md` first, then open the sub-reference you need directly from this table, once, end to end:
+
+| Mode | Sub-reference (after the mode reference) | Open it for |
+|---|---|---|
+| `authoring` | [authoring/workflows.md](references/authoring/workflows.md) | Step-by-step workflows A (create end-to-end), B (modify existing), D (output destination) |
+| `authoring` | [authoring/gotchas.md](references/authoring/gotchas.md) | Full AVOID / PREFER lists and the symptom → fix troubleshooting table |
+| `authoring` | [authoring/examples.md](references/authoring/examples.md) | Runnable bash + PowerShell recipes: create, refresh, modify a definition |
+| `consumption` | [consumption/examples.md](references/consumption/examples.md) | Runnable recipes 1–7 (list, decode, refresh history, parameters, executeQuery → Arrow/Markdown/CSV, custom M) and the troubleshooting table |
+| `authoring` | [authoring/output-destinations-required-m-components.md](references/authoring/output-destinations-required-m-components.md) | Required M Components; Output Destination Steps (added to standard authoring workflow); Destination Type: Azure Data Explorer |
+| `authoring` | [authoring/output-destinations-complete-example-blank-table-to-adx.md](references/authoring/output-destinations-complete-example-blank-table-to-adx.md) | Complete Example: Blank Table to ADX; Troubleshooting |
+| `authoring` | [authoring/authoring-script-templates-bash-templates.md](references/authoring/authoring-script-templates-bash-templates.md) | Bash Templates |
+| `authoring` | [authoring/authoring-script-templates-bash--trigger-refresh-with-lro-polling.md](references/authoring/authoring-script-templates-bash--trigger-refresh-with-lro-polling.md) | Bash — Trigger Refresh with LRO Polling; Pre-Refresh Validation Templates |
+| `authoring` | [authoring/authoring-script-templates-connection-binding-templates.md](references/authoring/authoring-script-templates-connection-binding-templates.md) | Connection Binding Templates |
+| `authoring` | [authoring/authoring-script-templates-end-to-end-smoke-test.md](references/authoring/authoring-script-templates-end-to-end-smoke-test.md) | End-to-End Smoke Test  Create + Bootstrap + Preview + Update + Refresh |
+| `authoring` | [authoring/mashup-preview-examples.md](references/authoring/mashup-preview-examples.md) | Examples; M document patterns; Preview-Driven Authoring Loop |
+| `authoring` | [authoring/connection-management-create-connection.md](references/authoring/connection-management-create-connection.md) | Step 1 — List Supported Connection Types; Step 2 — Create Connection (Cloud); Credential Type Schemas |
+| `authoring` | [authoring/connection-management-connection-id-format-cheat-sheet.md](references/authoring/connection-management-connection-id-format-cheat-sheet.md) | Connection ID Format Cheat Sheet; Gateways (Appendix); Troubleshooting |
+
 ### Mode boundary rule
 
 `consumption` is read-only. A preview run that exists to validate M **before** `updateDefinition`, and any capability lookup (`supportedConnectionTypes`, `credentialType`), belong to `authoring` even though they issue the same `executeQuery` call -- classify by intent, not by endpoint.
@@ -68,11 +86,17 @@ This applies to `consumption` only. In `authoring`, `executeQuery` is an interme
 
 ## Shared essentials (all modes)
 
-Resolve the workspace and item first; every mode depends on it.
+Resolve the workspace and item first; every mode depends on it — list and filter by display name exactly as CRITICAL NOTES 1 and 2 describe. That recipe is self-contained and is all you need to start.
+
+The table below is **optional background** living in the shared `common/` docs. Open a row only when you actually need that detail. If `common/` is not present in your environment, say so in one line and continue with the mode reference — **never glob, list or search the filesystem looking for it.**
+
+**Finding workspaces and items:** see [COMMON-CLI-skill-essentials.md § Finding Workspaces and Items](../../common/COMMON-CLI-skill-essentials.md#finding-workspaces-and-items). Workspace not given: ask the user which workspace the dataflow is in, then use its item-by-name step (`type=Dataflow`). Catalog Search does not support Dataflow Gen1 or Gen2, so it can't find dataflows.
+
+**Finding things fast.** The shared docs live in the plugin-root `common/` folder — from this skill's folder that is `../../common/`, never `skills/common/`. To look something up in a doc you already know, open its linked section with `view`; if you must grep, ask for the matching lines (`-n` with a few lines of context). A filename-only grep on a file you already know wastes a call.
 
 | Task | Reference | Notes |
 |---|---|---|
-| Finding Workspaces and Items in Fabric | [COMMON-CLI.md](../../common/COMMON-CLI.md#finding-workspaces-and-items-in-fabric) | **Mandatory** -- read before resolving any workspace or item id |
+| Finding Workspaces and Items in Fabric | [COMMON-CLI.md](../../common/COMMON-CLI.md#finding-workspaces-and-items-in-fabric) | Pagination and JMESPath filtering detail |
 | Fabric Topology & Key Concepts | [COMMON-CORE.md](../../common/COMMON-CORE.md#fabric-topology--key-concepts) | Item types, workspaces, capacities |
 | Environment URLs | [COMMON-CORE.md](../../common/COMMON-CORE.md#environment-urls) | Sovereign / non-public cloud hosts |
 | Authentication & Token Acquisition | [COMMON-CORE.md](../../common/COMMON-CORE.md#authentication--token-acquisition) | Wrong audience = 401; read before any auth issue |
