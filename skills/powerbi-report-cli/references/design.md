@@ -25,11 +25,18 @@ This skill provides design guidance for Power BI reports. It commits a design id
 
 **Scope boundary** — This skill decides *what* a report should look like and *why*. It does **not** write PBIR files. After producing a design contract, hand off to the `authoring` mode for all file mechanics: page/visual creation, theme registration, expression encoding, formatting objects, and validation.
 
+For focused advice-only questions, use the supplied analytical requirements and
+read only the relevant topic references. Do not inspect customer files, query a
+model, run catalog/store commands, or insist on a full design brief when the
+user prohibits access or asks only for advice. Explain native alternatives and
+their limitations, preserve any custom-visual refusal, and do not claim that a
+capability was verified against the installed catalog when it was not.
+
 ## Must/Prefer/Avoid
 
 ### MUST
 
-- Inspect the semantic model or available fields before making design decisions.
+- For an implementation-ready design, inspect the semantic model or available fields before making design decisions. Focused advice can use the context supplied by the user.
 - Produce concrete design choices: tone, signature, page archetype, chart rationale, layout direction, color, typography, and accessibility considerations.
 - Hand off file mechanics to the `authoring` mode; this skill does not edit PBIR.
 

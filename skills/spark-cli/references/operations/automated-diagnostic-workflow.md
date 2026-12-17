@@ -110,11 +110,12 @@ descending, and select recent Failed runs client-side before using
 pages before sorting/filtering or selecting the latest five client-side. The API
 does not document `limit`; a partial/latest-N view cannot prove no history exists.
 
-**4. Construct Notebook Snapshot URL** for manual cell-level inspection:
+**4. Construct Notebook Snapshot URL** for manual cell-level inspection in the public Fabric portal:
 ```text
 https://app.powerbi.com/workloads/de-ds/sparkmonitor/{notebookId}/{livyId}?trident=1&experience=power-bi&ctid={tenantId}&tab=related
 ```
 The Fabric UI retains notebook snapshots **much longer** than Spark Monitoring APIs (shows failed cell, traceback, cell execution times, and source code).
+For other environments, use a snapshot link provided by that environment if available; otherwise report the notebook and session IDs without constructing a link.
 
 **5. Present report** with all available data:
 ```markdown
@@ -143,7 +144,7 @@ The Fabric UI retains notebook snapshots **much longer** than Spark Monitoring A
 4. For recurring failures, set up [proactive event log copy](jobinsight-api.md) to OneLake
 ```
 
-> **Key principle**: Exhaust all public APIs (queryActivityRuns → Job Instance → Spark Monitoring) before falling back to the manual Notebook Snapshot URL. Always present the snapshot link — it has the longest retention.
+> **Key principle**: Exhaust all public APIs (queryActivityRuns → Job Instance → Spark Monitoring) before falling back to the manual Notebook Snapshot URL. Present the snapshot link when available — it has the longest retention.
 
 ---
 
@@ -243,7 +244,7 @@ After running the applicable steps, present a structured report:
 3. [Optional: escalate to Tier 2 if needed]
 ```
 
-**Notebook Snapshot URL host**: Use `app.powerbi.com` for production, `msit.powerbi.com` for MSIT.
+**Portal links**: The templates are for the public Fabric portal only. Do not substitute the public host for a run in another environment.
 
 > **Tier 2 escalation**: If any step returns truncated data, HTTP 408/504, or the user asks for DAG/SQL plan visualization, suggest the [offline workflow](spark-history-server.md).
 

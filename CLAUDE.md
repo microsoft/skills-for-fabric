@@ -9,13 +9,15 @@ This project uses Microsoft Fabric for data engineering, warehousing, and analyt
 - Use the hybrid layering model: **Agents → Skills → Common**.
 - For cross-workload orchestration, start with `agents/FabricDataEngineer.agent.md`.
 - Delegate deep endpoint implementation to relevant skills under `skills/`.
+- Resolve each reference link relative to the installed file that contains it, not the current workspace. Open a linked `references/shared/` excerpt directly; do not search for its source under `common/`. Skip shared lookup when the workload guide already answers the question.
 
 ## Authentication
 
-All Fabric operations require Azure AD authentication. For development:
+Use the authentication path supported by the execution host. In a local
+developer terminal with the full Azure CLI:
 
 ```bash
-# Login to Azure
+# Sign in when needed
 az login
 
 # Get token for Fabric REST API
@@ -24,6 +26,14 @@ az account get-access-token --resource https://api.fabric.microsoft.com
 # Get token for SQL connections (Warehouse, Lakehouse SQL Endpoint)
 az account get-access-token --resource https://database.windows.net
 ```
+
+On hosted agents, follow the host's credential instructions instead. With an
+Azure CLI shim, use the configured identity through `az rest` without running
+`az account show` or `az login`. Never print or log raw access tokens.
+
+Before live Fabric service calls, read the applicable shared guidance for tool
+selection and headers, including skill attribution: the canonical `common/`
+guidance or a generated excerpt linked for the operation.
 
 The `fabric-skills` plugin reuses Azure CLI sign-in for its remote MCPs.
 See `mcp-setup/README.md` for prerequisites and older registrations overriding the plugin. Keep access tokens out of chat, logs and saved MCP configuration.
@@ -65,6 +75,7 @@ https://learn.microsoft.com/en-us/rest/api/fabric/articles/
 - **Spark Jobs**: Production Spark workloads
   - Docs: https://learn.microsoft.com/en-us/fabric/data-engineering/spark-job-definition
   - Spark diagnostics: `skills/spark-cli/SKILL.md` — read-only triage for failed jobs, stuck sessions, and performance bottlenecks
+  - Spark diagnostic links must stay in the run's portal environment; use the public URL template only for public portal runs.
   - Spark job history: paginate retained runs before client-side selection; no server-side `limit`. Warehouse promotion: keep supported-list and feature-preview claims scoped; the definition API exists (`sqlproj`/`dacpac`), not a binary schema-diff guarantee.
 
 ### Data Warehouse
@@ -104,6 +115,9 @@ https://learn.microsoft.com/en-us/rest/api/fabric/articles/
   - Primary CLI tool: `az rest` via Fabric REST API
 
 ### Real-Time Intelligence
+- **Fabric Map**: load `skills/fabric-map-cli/SKILL.md`; select authoring or read-only consumption mode based on the user's intent.
+  - Authoring mode: create, configure, restyle, rename and delete Maps.
+  - Consumption mode: list Maps, inspect saved configuration, explain capabilities and suggest Maps -- read-only.
 - **Eventstreams**: Real-time data ingestion
   - Docs: https://learn.microsoft.com/en-us/fabric/real-time-intelligence/event-streams/overview
   - Eventstream skill: `skills/eventstream-cli/SKILL.md` -- one skill covering the whole Eventstream item
@@ -179,6 +193,9 @@ https://learn.microsoft.com/en-us/rest/api/fabric/articles/
     - Design mode: archetype routing, layout, theme, accessibility
     - Authoring mode: PBIR/PBIP file mechanics, Desktop reload/screenshot
     - Management mode: Fabric report item CRUD via `az rest`
+    - Prefer native visuals; follow `references/authoring/custom-visual-sourcing.md` within the skill for custom-visual consent, ranking, and verified GUID/role discovery.
+    - Route advice-only visual selection and native-versus-marketplace questions to `design`; no customer-file, store, or tenant access is implied.
+    - Start planning with provisional requirements, a page plan, and the approval barrier. Use focused formatting references; discover Azure Maps marker enums before edits (`icon` is the type, Circle its shape).
 
 ### Data Science
 - **AI Functions**: use `spark-cli` for Fabric pandas/PySpark and direct LLM clients, `sqldw-cli` for Warehouse T-SQL, and `sqldb-cli` for native chunking/embeddings, including advice-only ownership and prerequisite questions. `dataflows-cli` links `FabricAI.Prompt` documentation only.

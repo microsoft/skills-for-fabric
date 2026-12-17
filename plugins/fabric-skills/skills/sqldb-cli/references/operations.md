@@ -14,7 +14,7 @@ Deep performance diagnostics for **SQL database in Fabric** over TDS against Que
 
 | Topic | Reference |
 |---|---|
-| Finding Workspaces and Items in Fabric | [COMMON-CLI.md § Finding Workspaces and Items in Fabric](../../../common/COMMON-CLI.md#finding-workspaces-and-items-in-fabric) — **read first** |
+| Finding workspaces and items | [Item-by-name lookup and pagination](shared/item-lookup.md#finding-workspaces-and-items) when resolving names |
 | SQL / TDS Data-Plane Access (sqlcmd, auth) | [COMMON-CLI.md § SQL / TDS Data-Plane Access](../../../common/COMMON-CLI.md#sql--tds-data-plane-access) |
 | CLI Gotchas (audience, escaping, expiry) | [COMMON-CLI.md § Gotchas & Troubleshooting](../../../common/COMMON-CLI.md#gotchas--troubleshooting-cli-specific) |
 | Endpoint Selection (use OLTP) | [SQLDB-CONSUMPTION-CORE.md § Endpoint Selection](../../../common/SQLDB-CONSUMPTION-CORE.md#endpoint-selection) |
@@ -31,9 +31,9 @@ For Fabric topology, capacity, and platform auth basics see [COMMON-CORE.md](../
 
 ## Connection
 
-Diagnostics run against the **SQL database (OLTP) endpoint**. For endpoint discovery, authentication, and already-installed `sqlcmd` connection guidance, use the shared CLI instructions in [COMMON-CLI.md](../../../common/COMMON-CLI.md) rather than inline setup here. Do not follow its tool-install steps during an investigation.
+Diagnostics run against the **SQL database (OLTP) endpoint**. Use the endpoint and host-appropriate connection mode from SKILL.md (Shared essentials). Do not install tools during an investigation.
 
-Use an already-installed `sqlcmd` first and make at most one connection attempt with it. If it is absent or its Entra authentication mode fails, do not install or upgrade tooling during the investigation. When the current PowerShell runtime already exposes `System.Data.SqlClient.SqlConnection` (commonly Windows PowerShell 5.1), make at most one fallback connection attempt with that provider, using an access token for `https://database.windows.net/`, and run the same read-only T-SQL. If the provider is unavailable, report that no compatible preinstalled TDS client is available. If its connection fails, surface that error. In either case, stop rather than installing tooling.
+Use an already-installed `sqlcmd` first and make at most one connection attempt with it. If the host's TDS proxy connection fails, report the error; do not switch to a direct connection. For a supported direct connection, if `sqlcmd` is absent or its Entra authentication fails and the current PowerShell runtime already exposes `System.Data.SqlClient.SqlConnection` (commonly Windows PowerShell 5.1), make at most one fallback attempt using that provider. Pass the access token for `https://database.windows.net/` to the provider in-process and run the same read-only T-SQL. If the provider is unavailable or the connection fails, report the blocker and stop rather than installing tooling.
 
 Once connected, use the diagnostic workflows below and the full T-SQL catalog in [query-reference.md](operations/query-reference.md).
 

@@ -24,10 +24,8 @@
 | [Response Contract](#response-contract) | `isError`, `conversationId`, latency budget |
 | [Must / Prefer / Avoid](#must--prefer--avoid) | Decision rules |
 
-Shared prerequisites — `az login`, the `az rest` template, CLI escaping — are indexed in this
-skill's `SKILL.md` under **Shared essentials**. One of them is not optional here:
-**COMMON-CLI.md § Finding Workspaces and Items in Fabric** is **mandatory** before you resolve
-any ID — load it from the `SKILL.md` index, then follow [Workflow](#workflow) step 1. Verified
+Start with [Resolve scope](#workflow) below. Shared prerequisites for live calls,
+including Azure CLI sign-in and escaping, are indexed under **Shared essentials**. Verified
 calls and the troubleshooting table live in the `consumption/examples.md` reference.
 
 ---
@@ -115,7 +113,7 @@ Do **not** call a `list_*` tool as a warm-up before `ask_ontology`. The agent do
 
 ## Workflow
 
-1. **Resolve scope.** You need a workspace ID and an ontology item ID on a host that serves both. Follow **COMMON-CLI.md § Finding Workspaces and Items in Fabric** (indexed in `SKILL.md`): when the user supplied a workspace, resolve that workspace and list/filter its Ontology items; use Catalog Search only when no workspace was specified.
+1. **Resolve scope.** Use a supplied workspace ID and Ontology item ID directly. For names in a known workspace use the workspace/item lookup below. Use Catalog Search only when no workspace was specified.
 
    | You were given | Call | Cost |
    |---|---|---|
@@ -123,13 +121,11 @@ Do **not** call a `list_*` tool as a warm-up before `ask_ontology`. The agent do
    | Workspace ID + ontology name | `GET {host}/v1/workspaces/{ws}/items?type=Ontology`, then exact-filter locally | 1 |
    | Workspace name + ontology name | `GET {host}/v1/workspaces`, exact-filter workspace, then `GET .../items?type=Ontology` and exact-filter item | 2 |
    | No workspace + ontology name/partial name | `POST {host}/v1/catalog/search` with `{"search":"<name>","filter":"Type eq 'Ontology'"}` | 1 |
-   | No workspace + bare ontology GUID | Catalog Search with `{"filter":"Type eq 'Ontology'","pageSize":100}`, then match `id` locally | 1 per 100 ontologies **in the whole tenant** |
+   | No workspace + bare ontology GUID | Follow **Ontology GUID without a workspace ID** under Shared essentials in the skill | At most 3 pages |
 
    Every Catalog Search hit carries `hierarchy.workspace.id` beside `id`, so a no-workspace search yields both halves of the MCP URL.
 
-   - **Never put a GUID in `search`.** It matches artefacts *named* after the ontology (`<name>_lh_<guid>`) and misses the ontology itself. Filter by type and compare `id` yourself.
    - **`search` is a case-insensitive word-prefix match over name *and* description** — not exact, not typo-tolerant. Multiple hits are normal; list them and ask which one. Never silently take the first.
-   - **Cap the bare-GUID scan at 3 pages.** Pages 2+ send only `continuationToken`; repeating `filter` fails. If unmatched, **stop and ask for the workspace ID**.
    - **Not found is rarely an indexing problem.** Most often you are signed in to the wrong **tenant or identity**. Name the suspect and ask; a wider scan fixes neither. When a workspace was specified, do not broaden to tenant-wide Catalog Search. Catalog Search can lag up to 24 h for a brand-new item.
 2. **Discover tools.** `tools/list` against the item's MCP URL. One call per ontology per session — cache the result; the surface does not change mid-session.
 3. **Pick the tool** using the decision tree above.

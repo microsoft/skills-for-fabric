@@ -32,6 +32,7 @@ For workspace/item discovery via `az rest`, see [COMMON-CLI.md § Fabric Control
 | Gotchas and Troubleshooting (Consumption) | [SQLDW-CONSUMPTION-CORE.md § Gotchas and Troubleshooting Reference](../../../common/SQLDW-CONSUMPTION-CORE.md#gotchas-and-troubleshooting-reference) | 18 numbered issues with cause + resolution |
 | Data Ingestion (DW Only) | [SQLDW-AUTHORING-CORE.md § Data Ingestion (DW Only)](../../../common/SQLDW-AUTHORING-CORE.md#data-ingestion-dw-only) | COPY INTO, OPENROWSET, method comparison |
 | Query Reference | [query-reference.md](operations/query-reference.md) | T-SQL queries, parameters, and example output for all analyses |
+| Lakehouse Table File Health | [lakehouse-health.md](operations/lakehouse-health.md) | Delta file health, deleted rows, and checkpoint anomalies |
 | Composite Recipes | [COMMON-CLI.md § Composite Recipes](../../../common/COMMON-CLI.md#composite-recipes) ||
 | Item-Type Capability Matrix | [SQLDW-CONSUMPTION-CORE.md § Item-Type Capability Matrix](../../../common/SQLDW-CONSUMPTION-CORE.md#item-type-capability-matrix) | Read-vs-write scope by item type; `queryinsights` itself is available on both Warehouse and SQLEP |
 | Prerequisites | [SKILL.md § Prerequisites](#prerequisites) | Tools, auth, workspace role |

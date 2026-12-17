@@ -130,6 +130,18 @@ Before committing to a visual type, verify:
 
 ---
 
+## When No Native Visual Fits
+
+Some encodings in the tables above have no built-in Power BI equivalent. That is
+a **capability** gap, and the only honest resolutions are a custom visual or a
+different encoding — never a silently-substituted approximation.
+
+Before selecting a custom visual, apply the custom-visual rule in `SKILL.md`
+and follow `references/authoring/custom-visual-sourcing.md` to choose and
+resolve the visual.
+
+---
+
 ## Cardinality Limits by Visual Type
 
 | Visual Type | Max Categories | Max Series | Behavior When Exceeded |

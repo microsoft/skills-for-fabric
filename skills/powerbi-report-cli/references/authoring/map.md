@@ -131,6 +131,12 @@ powerbi-report-author formatting describe-object azureMap <object>
 powerbi-report-author formatting describe-property azureMap <object> <property>
 ```
 
+For marker-layer edits, run `formatting describe-object azureMap bubbleLayer`
+or a focused `describe-property azureMap bubbleLayer markerType` lookup before
+writing enum values. Static examples do not replace discovery against the
+installed CLI. If the required metadata is unavailable, report the limitation
+instead of guessing an enum or claiming it was verified.
+
 Encode every value with
 `powerbi-report-author expr encode --kind <bool|integer|number|string|color> <value>`.
 
@@ -162,7 +168,10 @@ fixed and `Size`-driven scaling.
 
 ### Markers — icon, size, and clustering (`bubbleLayer`)
 
-Markers render by default as circle icons. Size them two ways:
+Markers render by default as circle icons. `markerType` selects the source
+(`icon` or `image`), not the icon's shape: a Circle marker uses `icon`, never a
+made-up `circle` marker type. Preserve the default Circle shape for clustering;
+do not replace it with a custom icon or image. Size them two ways:
 
 - **Fixed radius** — leave the `Size` field well empty, set `sizeByValue` to `false`,
   and set a literal `bubbleRadius`.
@@ -192,14 +201,17 @@ Markers render by default as circle icons. Size them two ways:
 ]
 ```
 
-Cluster nearby points into aggregated bubbles (each labelled with a count) by setting
-`clusteringEnabled` to `true`. Clustering requires the marker layer on, the default
-`Circle` icon, and no `PathID` bound (custom icons/images and the path layer disable it).
+For an authored icon-marker request, set `markerType` to `icon` explicitly even
+though an unformatted marker can default to a circle. Cluster nearby points into
+aggregated bubbles (each labelled with a count) by setting `clusteringEnabled`
+to `true`. Clustering requires the marker layer on, the default `Circle` icon,
+and no `PathID` bound (custom icon shapes/images and the path layer disable it).
 
 ```json
 "bubbleLayer": [
   { "properties": {
     "show": { "expr": { "Literal": { "Value": "true" } } },
+    "markerType": { "expr": { "Literal": { "Value": "'icon'" } } },
     "clusteringEnabled": { "expr": { "Literal": { "Value": "true" } } }
   } }
 ]

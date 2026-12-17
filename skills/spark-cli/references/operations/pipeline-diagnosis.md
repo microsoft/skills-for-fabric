@@ -151,7 +151,7 @@ Exception: Expected key 'cluster_id' not found in URL: https://...
 4. **Exception message** — `output.result.error.evalue` — the human-readable error
 5. **Full stack** — walk `traceback[]` bottom-to-top to find the root cause frame
 
-**Construct the Notebook Snapshot URL** so users can open the exact failed run in the Fabric UI:
+**Construct the Notebook Snapshot URL** for runs in the public Fabric portal. For other environments, use a snapshot link provided by that environment if available; otherwise report the notebook and session IDs without constructing a link.
 
 ```
 https://app.powerbi.com/workloads/de-ds/sparkmonitor/{notebookId}/{livyId}?trident=1&experience=power-bi&ctid={tenantId}&tab=related
@@ -159,10 +159,10 @@ https://app.powerbi.com/workloads/de-ds/sparkmonitor/{notebookId}/{livyId}?tride
 
 | Component | Source | Example |
 |---|---|---|
-| Host | `app.powerbi.com` (production) or `msit.powerbi.com` (MSIT) | |
+| Host | `app.powerbi.com` (public Fabric portal only) | |
 | `notebookId` | `input.notebookId` from `queryActivityRuns` | `8e28e1fd-9d6c-4613-928d-0af78770954b` |
 | `livyId` | `output.result.sessionId` from `queryActivityRuns` | `0ec839d8-c4d1-42c5-ab9b-8e438430affb` |
-| `tenantId` | `az account show --query tenantId --output tsv` | `72f988bf-86f1-41af-91ab-2d7cd011db47` |
+| `tenantId` | Tenant ID from the host or user context; on a local terminal with the full Azure CLI, `az account show --query tenantId --output tsv` | `72f988bf-86f1-41af-91ab-2d7cd011db47` |
 | `tab` | `data` (shows cell outputs) or omit for default Spark monitor view | |
 
 **What to report for each failed activity:**

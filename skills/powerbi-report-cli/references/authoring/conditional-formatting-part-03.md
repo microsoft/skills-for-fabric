@@ -169,7 +169,7 @@ measure must return a URL string and should be marked
 | Tables/matrices | Icons | `values.icon` | `dataViewWildcard + metadata` |
 | Tables/matrices | Web URL (differing field) | `values.webURL` | `dataViewWildcard + metadata` (displayed column) |
 | Tables/matrices | Image alt text | `accessibility.altTextColumns` | `dataViewWildcard (matchingOption 0) + metadata` (image column) |
-| Single-series chart data points | Gradient / rules / field color | Direct target from the matrix | `dataViewWildcard` with `matchingOption: 1` |
+| Single-series chart data points, including scatter bubbles and treemap rectangles | Gradient / rules / field color | Direct target from the matrix | `dataViewWildcard` with `matchingOption: 1` |
 | Category-driven colors | Gradient / rules / field color | Direct target from the matrix | Role wildcard for the category role, for example `{ "data": [{ "roles": ["Category"] }] }` |
 | Single-series line markers by category | Gradient / rules / field color | `dataPoint.fill` | `{ "data": [{ "roles": ["Category"] }] }`; omit `lineStyles.markerColor` |
 | Dynamic legend series | Gradient / rules / field color | Usually `dataPoint.fill` | `{ "data": [{ "roles": ["Series"] }], "hierarchyMatching": 1 }` |
@@ -180,6 +180,11 @@ measure must return a URL string and should be marked
 | Azure Maps (`azureMap`) marker rotation | Field value (degrees) | `bubbleLayer.markerRotation` | `{ "data": [{ "dataViewWildcard": { "matchingOption": 1 } }] }` |
 | Button (`actionButton`) | Field value / rules / gradient color (fill, outline, text, icon, shadow, glow) + field-value text label + field-value Web URL action target | e.g. `fill.fillColor`, `text.text`, `visualLink.webUrl` | `{ "id": "<state>" }` per color state; `visualLink` takes no selector |
 | Shape (`shape`) | Field value / rules / gradient color (fill, outline, text, shadow, glow) + field-value text label + field-value Web URL action target | e.g. `fill.fillColor`, `text.text`, `visualLink.webUrl` | `{ "id": "default" }` for formatting; selectorless `visualLink` |
+
+Treat scatter bubbles and treemap rectangles as instance-scoped data points even
+when the query binds a category or grouping role. Use
+`{ "data": [{ "dataViewWildcard": { "matchingOption": 1 } }] }`; do not replace
+it with a role wildcard solely because the visual has a category field.
 
 > This table covers **value-driven conditional formatting**. **Static** per-series
 > color (coloring a specific series a fixed hue) uses a `metadata` selector

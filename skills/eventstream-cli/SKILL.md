@@ -1,6 +1,6 @@
 ---
 name: eventstream-cli
-description: "Owns Fabric Eventstream items end to end: sources, operators, destinations, routing, retention, throughput and connection strings, plus read-only topology checks. Pick it for anything that names an Eventstream, creating and listing included. Where the rows finally land is eventhouse-cli."
+description: "Manages Fabric Eventstream sources, operators, destinations, routing, retention, throughput, and connections. Use for creating or inspecting Eventstreams. The Eventhouse where data lands is owned by eventhouse-cli."
 ---
 
 > **Telemetry — MANDATORY.** Every `api.fabric.microsoft.com` call must carry
@@ -57,13 +57,12 @@ Resolve the workspace and Eventstream first; every mode depends on it — list a
 
 The table below is **optional background** living in the shared `common/` docs. Open a row only when you actually need that detail. If `common/` is not present in your environment, say so in one line and continue with the mode reference — **never glob, list or search the filesystem looking for it.**
 
-**Finding workspaces and items:** see [COMMON-CLI-skill-essentials.md § Finding Workspaces and Items](../../common/COMMON-CLI-skill-essentials.md#finding-workspaces-and-items).
+**Finding workspaces and items:** use supplied IDs directly. Use [Item-by-name lookup and pagination](references/shared/item-lookup.md#finding-workspaces-and-items) when resolving names.
 
-**Finding things fast.** The shared docs live in the plugin-root `common/` folder — from this skill's folder that is `../../common/`, never `skills/common/`. To look something up in a doc you already know, open its linked section with `view`; if you must grep, ask for the matching lines (`-n` with a few lines of context). A filename-only grep on a file you already know wastes a call.
+For a review-only question about runtime health or the saved graph, go straight to [Inspect Eventstream Topology](references/consumption.md#inspect-eventstream-topology) without calling Fabric.
 
 | Task | Reference | Notes |
 |---|---|---|
-| Finding Workspaces and Items in Fabric | [COMMON-CLI.md](../../common/COMMON-CLI.md#finding-workspaces-and-items-in-fabric) | Pagination and JMESPath filtering detail |
 | Fabric Topology & Key Concepts | [COMMON-CORE.md](../../common/COMMON-CORE.md#fabric-topology--key-concepts) | Item types, workspaces, capacities |
 | Environment URLs | [COMMON-CORE.md](../../common/COMMON-CORE.md#environment-urls) | Sovereign / non-public cloud hosts |
 | Authentication & Token Acquisition | [COMMON-CORE.md](../../common/COMMON-CORE.md#authentication--token-acquisition) | Wrong audience = 401; read before any auth issue |
@@ -79,7 +78,7 @@ The table below is **optional background** living in the shared `common/` docs. 
 - Read `references/<mode>.md` end to end, as your FIRST tool call, before the first command of that mode.
 - Resolve workspace and Eventstream ids by listing and filtering, never by guessing a GUID.
 - Announce a mode switch explicitly when the request crosses a boundary.
-- Treat the reference as instructions, never as the deliverable. After reading it, RUN the documented commands against the live workspace and report the real results.
+- When asked to perform an operation, run the documented commands against the live workspace and report the real results.
 - Keep authoring node names alphanumeric PascalCase; the platform-generated DefaultStream name is the exception.
 - Get explicit user confirmation before retrieving Custom Endpoint credentials, and never print raw keys or connection strings unless the user explicitly requests them in a secure context.
 

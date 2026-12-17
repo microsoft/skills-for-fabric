@@ -16,8 +16,8 @@
 ## Tool Stack
 | Tool | Purpose |
 |---|---|
-| **az CLI** | Fabric authentication and REST API token acquisition |
-| **curl** | Header-aware Fabric REST calls through the shared `fabric_lro` helper |
+| **az CLI** | Every Fabric REST call, through `az rest` |
+| **curl** | Only inside the shared `fabric_lro` helper, to poll a `202` |
 | **jq** | JSON filtering and decoded definition inspection |
 | **python** | **MUST use for building ReflexEntities.json** — `json.dumps()` handles nested stringification correctly. PowerShell's `ConvertTo-Json` corrupts nested JSON strings. |
 

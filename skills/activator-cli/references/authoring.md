@@ -6,7 +6,7 @@
 
 | Task | Reference | Notes |
 |---|---|---|
-| Finding Workspaces and Items in Fabric | [COMMON-CLI.md § Finding Workspaces and Items in Fabric](../../../common/COMMON-CLI.md#finding-workspaces-and-items-in-fabric) | Optional background — workspace/item ID resolution detail; skip if `common/` is unavailable |
+| Finding Workspaces and Items in Fabric | [COMMON-CLI.md § Finding Workspaces and Items in Fabric](../../../common/COMMON-CLI.md#finding-workspaces-and-items-in-fabric) | Optional background; skip if `common/` is unavailable |
 | Authentication & Token Acquisition | [COMMON-CORE.md § Authentication & Token Acquisition](../../../common/COMMON-CORE.md#authentication--token-acquisition) | Wrong audience = 401 |
 | Authentication Recipes | [COMMON-CLI.md § Authentication Recipes](../../../common/COMMON-CLI.md#authentication-recipes) | Use the shared `az login` / token guidance from common docs |
 | Core Control-Plane REST APIs | [COMMON-CORE.md § Core Control-Plane REST APIs](../../../common/COMMON-CORE.md#core-control-plane-rest-apis) | List Workspaces, List Items, Item Creation |
@@ -43,12 +43,19 @@ Rules are managed through `getDefinition` and `updateDefinition`. The payload is
 
 ### Get Definition
 
-> `getDefinition` is a **POST** (not GET), requires **ReadWrite** scopes, and may return **202 LRO**. Use the `fabric_lro` helper from [COMMON-CLI-recipes.md § Long-Running Operations (LRO) Pattern](../../../common/COMMON-CLI-recipes.md#long-running-operations-lro-pattern) so 202 responses can be polled via the `Location` header before decoding.
+> `getDefinition` is a **POST** (not GET), requires **ReadWrite** scopes, and may return **202 LRO**: `az rest` then prints nothing, so rerun it through `fabric_lro` from [COMMON-CLI-recipes.md § LRO](../../../common/COMMON-CLI-recipes.md#long-running-operations-lro-pattern), which prints only the status if it polls; then decode the operation's `/result`.
 
 ```bash
-DEFINITION=$(fabric_lro POST \
-  "https://api.fabric.microsoft.com/v1/workspaces/${WS_ID}/reflexes/${REFLEX_ID}/getDefinition" \
-  '{}')
+URL="https://api.fabric.microsoft.com/v1/workspaces/${WS_ID}/reflexes/${REFLEX_ID}/getDefinition"
+DEFINITION=$(az rest --method POST --url "$URL" --resource "https://api.fabric.microsoft.com" \
+  --headers "Content-Type=application/json" --body '{}') || exit 1
+if [ -z "$DEFINITION" ]; then  # 202
+  DEFINITION=$(SKILL_NAME=activator-cli fabric_lro POST "$URL" '{}' 2>lro.log) || exit 1
+  OP_URL=$(awk '/^LRO started/{print $4}' lro.log)  # empty if the retry returned 200
+  if [ -n "$OP_URL" ]; then DEFINITION=$(az rest --method get --url "$OP_URL/result" \
+    --resource "https://api.fabric.microsoft.com" --headers "x-ms-fabric-skill=activator-cli") || exit 1; fi
+fi
+jq -e .definition.parts <<<"$DEFINITION" >/dev/null || exit 1  # not status or error JSON
 
 echo "$DEFINITION" \
   | jq '.definition.parts[] | select(.path=="ReflexEntities.json") | .payload' -r \
@@ -72,7 +79,7 @@ Before every `updateDefinition`, validate the exact entity array you will send:
 3. Confirm each reference points to the expected entity type: containers to `container-v1`, source/event/attribute/rule/object references to `timeSeriesView-v1` when the template expects a view, source references to the source entity, and Fabric item action bindings to `fabricItemAction-v1`.
 4. If any reference is missing, rebuild the graph from the latest `getDefinition` output and do not call `updateDefinition`.
 
-`FailedToResolveEntity` with `DocumentType timeSeriesView not found` means a rule, attribute, split event, or event reference points at a `timeSeriesView-v1` GUID that is not present in the submitted definition. Treat that as an entity-wiring bug to fix before retrying, not as a transient backend failure.
+`FailedToResolveEntity` with `DocumentType timeSeriesView not found` means a rule, attribute, split event, or event reference points at a `timeSeriesView-v1` GUID missing from the submitted definition: an entity-wiring bug to fix before retrying, not a transient backend failure.
 
 ### Entity Wiring Summary
 
@@ -126,14 +133,14 @@ Container ← everything references this via parentContainer
   "payload": {
     "name": "My Rule Name",
     "parentObject": { "targetUniqueIdentifier": "<object-guid>" },
-      "parentContainer": { "targetUniqueIdentifier": "<container-guid>" },
-      "definition": {
-        "type": "Rule",
-        "instance": "{\"templateId\":\"AttributeTrigger\",\"templateVersion\":\"1.2.4\",\"steps\":[...]}",
-        "settings": { "shouldRun": true, "shouldApplyRuleOnUpdate": false }
-      }
-    },
-    "type": "timeSeriesView-v1"
+    "parentContainer": { "targetUniqueIdentifier": "<container-guid>" },
+    "definition": {
+      "type": "Rule",
+      "instance": "{\"templateId\":\"AttributeTrigger\",\"templateVersion\":\"1.2.4\",\"steps\":[...]}",
+      "settings": { "shouldRun": true, "shouldApplyRuleOnUpdate": false }
+    }
+  },
+  "type": "timeSeriesView-v1"
 }
 ```
 
@@ -146,7 +153,7 @@ Use `json.dumps()` to stringify. **Do NOT use PowerShell's `ConvertTo-Json`.**
 | `AttributeTrigger` | Monitor attribute value (numeric, text, boolean) | ScalarSelectStep → ScalarDetectStep → (DimensionalFilterStep)* → ActStep |
 | `EventTrigger` | Fire on event occurrence (state, change, heartbeat) | FieldsDefaultsStep → (EventDetectStep)+ → (DimensionalFilterStep)* → ActStep |
 
-> **EventTrigger** does NOT have ScalarSelectStep/ScalarDetectStep. Use when acting on events directly. Supports state, change, and heartbeat detection via EventDetectStep.
+> **EventTrigger** has no ScalarSelectStep/ScalarDetectStep: it acts on events directly, detecting state, change, and heartbeat via EventDetectStep.
 
 ---
 
@@ -170,13 +177,12 @@ Treat **schema-only**, **zero-row**, **non-emitting**, or **stale** evidence as 
 - **Always use `--resource https://api.fabric.microsoft.com`** with `az rest` — without it, token audience is wrong
 - **Always send `--body '{}'`** for `getDefinition` — it is a POST and omitting the body can cause 411 errors
 - **Always Base64-encode** `ReflexEntities.json` payload when calling `updateDefinition`
-- **Always JSON.stringify** the `definition.instance` field in `timeSeriesView-v1` entities — it must be a string, not a nested object. **Always wrap rule templates in the full entity envelope** (see the ❌/✅ example above) — never output a raw template object without the entity wrapper
+- **Always JSON.stringify** the `definition.instance` field in `timeSeriesView-v1` entities — it must be a string, not a nested object. **Always wrap rule templates in the full entity envelope** (see the ❌/✅ example above), never a raw template object
 - **Always use the correct template type** — `AttributeTrigger` for value-based conditions (has ScalarSelectStep + ScalarDetectStep), `EventTrigger` for event-based firing (has FieldsDefaultsStep + EventDetectStep, no ScalarDetectStep)
 - **Always use the canonical EventTrigger selector** — `FieldsDefaultsStep.rows` contains `EventSelector` (`kind: Event`) with a nested complex `EventReference`; never put `EventReference` directly in `rows`
 - **Always use new GUIDs** for `uniqueIdentifier` when adding entities — duplicate GUIDs cause corruption
 - **Always update all cross-references** when changing a `uniqueIdentifier` — other entities reference it via `targetUniqueIdentifier`
 - **Always run the [Reference Integrity Preflight](#reference-integrity-preflight) before `updateDefinition`** -- every `targetUniqueIdentifier`, `entityId`, and `fabricJobConnectionDocumentId` in the payload must resolve to an entity included in the submitted `ReflexEntities.json`
-- **Handle LRO responses** — `create`, `getDefinition`, and `updateDefinition` may return 202; poll the `Location` header
 
 ### PREFER
 
@@ -188,11 +194,10 @@ Treat **schema-only**, **zero-row**, **non-emitting**, or **stale** evidence as 
 
 ### AVOID
 
-- **`name` in the Activator item create body** — Fabric item creation requires `displayName`; sending `{"name": ...}` fails with HTTP 400 `DisplayName field is required`. `name` is valid only **inside** `ReflexEntities.json` entity objects (rules, bindings, action arguments), never on the item envelope. See [Create — Request Body](authoring-tool-stack.md#create--request-body)
+- **`name` in the Activator item create body** — item creation requires `displayName`; `{"name": ...}` fails with HTTP 400 `DisplayName field is required`. `name` is valid only **inside** `ReflexEntities.json` entity objects, never on the item envelope. See [Create — Request Body](authoring-tool-stack.md#create--request-body)
 - **`targetItem` in a `fabricItemAction-v1` payload** — the target object is `payload.fabricItem` with `itemId`, `workspaceId` and `itemType` inside it. `targetItem` is not part of the schema; a rule built that way is accepted by `updateDefinition` but never resolves its target. `targetUniqueIdentifier` is a different thing and belongs to `parentContainer`. See [authoring-tool-stack.md § ReflexEntities.json — Assembly Procedure](authoring-tool-stack.md#reflexentitiesjson--assembly-procedure), Step 6
 - **A cloned attribute that still selects the source attribute's field** — after copying a `BasicEventAttribute` entity, change the `EventFieldSelector` `fieldName` as well as the payload `name`. A `BatteryLevel` attribute whose `fieldName` is still `Temperature` is accepted by `updateDefinition` and silently reads the wrong column
 - **Two attribute entities with the same name** — the identity field already has an `IdentityPartAttribute`; adding a `BasicEventAttribute` of the same name makes `ScalarSelectStep` references ambiguous
-- **Hardcoded workspace or item IDs** — always resolve dynamically
 - **Forgetting the `.platform` part** — only include it with `updateDefinition` when using `?updateMetadata=true`
 - **SELECT * without filtering** on list endpoints — use pagination for large workspaces
 - **Modifying definitions of items with encrypted sensitivity labels** — `getDefinition` is blocked

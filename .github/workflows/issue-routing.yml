@@ -48,6 +48,7 @@ env:
       {"option":"Ananke / FabricIQ (Power BI data exploration)","slug":"ananke","label":"area:ananke","color":"006b75","skills":["context-authoring-cli","fabriciq"]},
       {"option":"Power BI Reports","slug":"powerbi-report","label":"area:powerbi-report","color":"d4c5f9","skills":["powerbi-report-cli"]},
       {"option":"Fabric IQ / Ontology","slug":"fabriciq","label":"area:fabriciq","color":"0969da","skills":["ontology-cli"]},
+      {"option":"Fabric Maps","slug":"maps","label":"area:maps","color":"d4c5f9","skills":["fabric-map-cli"]},
       {"option":"Fabric CI/CD","slug":"cicd","label":"area:cicd","color":"1f6feb","skills":["deployment-pipelines-authoring-cli","git-integration-operations-cli","variable-library-cli"]},
       {"option":"Azure Monitor into Fabric","slug":"azmon","label":"area:azmon","color":"0e8a16","skills":["azmon-mirroredcatalogs-operations-cli"]},
       {"option":"Fabric cost estimation","slug":"cost-estimation","label":"area:cost-estimation","color":"c2e0c6","skills":["e2e-fabric-cost-estimation"]},

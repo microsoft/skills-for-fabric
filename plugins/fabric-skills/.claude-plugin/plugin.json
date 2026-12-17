@@ -1,7 +1,7 @@
 {
   "name": "fabric-skills",
   "description": "Complete bundle: all Microsoft Skills for Fabric for developers and consumers",
-  "version": "0.3.25",
+  "version": "0.3.26",
   "license": "MIT",
   "repository": "https://github.com/microsoft/skills-for-fabric",
   "keywords": [
@@ -25,6 +25,7 @@
     "./skills/spark-cli",
     "./skills/sqldw-cli",
     "./skills/eventhouse-cli",
+    "./skills/fabric-map-cli",
     "./skills/eventstream-cli",
     "./skills/eventschemaset-cli",
     "./skills/activator-cli",

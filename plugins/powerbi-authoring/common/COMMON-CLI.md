@@ -5,19 +5,45 @@
 > invocations using **the lowest-footprint tooling available** in the target
 > agent environments (GitHub Copilot CLI, Claude Code / Cowork).
 >
-> **Assumed tools**: `az` (Azure CLI ≥ 2.55), `curl`, standard POSIX shell
+> **Local-development recipes**: `az` (Azure CLI ≥ 2.55), `curl`, standard POSIX shell
 > (`bash`), and `jq`.  These are pre-installed or trivially available in most
-> development environments. No Python, no Node, no PowerShell modules, no SDKs.
+> development environments, not guaranteed in hosted agents. Follow the tool
+> selection rules below before using a recipe.
 
 ---
 
 ## Tool Selection Rationale
 
+**Shared execution instructions, not per-skill dependencies.** Skills describe
+the operation, public API method/path, payload, expected result and safety
+conditions. Before live service calls, read the applicable canonical guidance
+or a qualifying generated excerpt that covers the operation. Do not choose an
+executable in skill content or hand-copy authentication and header recipes into
+`SKILL.md`, references or scripts. The mandatory per-skill telemetry block is
+an intentional exception: keep the owning skill's name and current header syntax
+visible in `SKILL.md` rather than replacing that notice with a link.
+
+**Current Fabric API method:** Use `az rest` to call Fabric. Keep this
+tool-selection instruction here, not in individual skills. Alternative-client
+examples in this reference do not change that default or establish availability
+in an execution host.
+
+Use the execution host's instructions to select the supported tool and credential
+path. A binary's presence alone does not authorize its use. Translate the same
+operation through the client the host selects. Do not install or switch clients
+to bypass a host restriction. If the
+operation cannot be performed through the approved surface, report the exact
+missing capability.
+
+The recipes below apply when the host permits them. Without a host-specific
+override, the local-development baseline is the table below. Header requirements
+are explained in the next section and apply regardless of the selected client.
+
 | Tool | Role | Why |
 |---|---|---|
 | `az login` | Authenticate to Entra ID | Pre-installed on most dev machines; handles MFA, device-code, and SPN flows transparently. |
 | `az account get-access-token` | Obtain bearer tokens for specific audiences | Supports `--resource` for arbitrary audiences (Fabric API, Storage, Database). |
-| `az rest` | Invoke Fabric REST API calls | Auto-attaches bearer tokens, supports `--resource` for non-ARM endpoints. **This is the primary tool.** |
+| `az rest` | Invoke Fabric REST API calls | Local-development default when no host override applies; auto-attaches bearer tokens and supports `--resource` for non-ARM endpoints. |
 | `curl` | Invoke OneLake DFS / Blob APIs, TDS-adjacent calls, or any endpoint `az rest` doesn't cover | Universal, zero-dependency. |
 | `jq` | Parse JSON responses | Standard in all modern shells. |
 
@@ -32,9 +58,18 @@
 ## Skill Attribution Header — `x-ms-fabric-skill` (Required on Every Fabric API Call)
 
 > **Requirement**: **Every** call you make to the Fabric REST API
-> (`https://api.fabric.microsoft.com/...`) — whether via `az rest` or `curl` —
+> (`https://api.fabric.microsoft.com/...`) —
 > **MUST** include the HTTP header **`x-ms-fabric-skill`** whose value is the
 > **name of the skill making the call**.
+
+Apply this to every initial request, pagination request, LRO poll (including
+`fabric_lro`) and retry. Operation examples may omit it; add it anyway. Every
+Fabric API skill must also carry its own mandatory telemetry block with its
+exact name and current `az rest` header syntax. This deliberate repetition
+keeps attribution visible without another document read.
+The host provides authentication; do not override its credential handling.
+Other API-required headers must be preserved alongside attribution, using the
+selected client's header encoding.
 
 **Where the skill name comes from** — use the `name` field from the calling
 skill's `SKILL.md` YAML frontmatter (the value on the `name:` line, which is
@@ -63,8 +98,14 @@ It is **not** needed for OneLake (`storage.azure.com`), SQL/TDS
 (`database.windows.net`), or Kusto calls, which do not traverse the Fabric API
 gateway.
 
-**How** — set the skill name once at the top of your shell session, then pass
-it on each request. `$SKILL_NAME` is **not** predefined by the environment: in a
+**Current header encoding (`az rest`)** — pass headers as `name=value` entries
+through `--headers`, not as a JSON object. General header encoding belongs in
+this reference; telemetry syntax is also repeated in each skill's mandatory
+notice. A future client change must keep those notices consistent with this
+reference. Preserve any operation-required headers alongside telemetry.
+
+Set the skill name once at the top of your shell session, then pass it on each
+request. `$SKILL_NAME` is **not** predefined by the environment: in a
 one-off command that lacks the assignment below, substitute your skill's literal
 `name:` value, or the shell expands it to an empty string and the call goes out
 unattributed.
@@ -73,18 +114,11 @@ unattributed.
 # Take this literally from your SKILL.md `name:` field:
 SKILL_NAME="activator-authoring-cli"
 
-# az rest — add it via --headers (repeat/extend as needed):
 az rest \
   --method get \
   --resource "https://api.fabric.microsoft.com" \
   --url "https://api.fabric.microsoft.com/v1/workspaces" \
   --headers "x-ms-fabric-skill=$SKILL_NAME"
-
-# curl to the Fabric API — add it via -H:
-curl -s \
-  -H "Authorization: Bearer $FABRIC_TOKEN" \
-  -H "x-ms-fabric-skill: $SKILL_NAME" \
-  "https://api.fabric.microsoft.com/v1/workspaces"
 ```
 
 A missing or empty header never changes API behavior or results — the call

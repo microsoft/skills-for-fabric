@@ -245,6 +245,15 @@ definition files in the **PBIR (Power BI Report)** format used by **PBIP
 
 ## Quick Start Workflow
 
+**Existing-visual formatting:** for field-driven scatter/treemap fills, read
+the selector summary in `authoring/conditional-formatting-part-03.md` and
+Type 6 in `authoring/conditional-formatting-part-07.md` directly. For Azure Maps
+markers, use `authoring/map.md`. Read the relevant sections and current visual
+and model definitions once, then discover the required CLI metadata and apply
+the edit batch. Do not search other visual families or load unrelated
+conditional-formatting types when these focused rules cover the request.
+Preserve the user's validation scope; schema validation is not rendering.
+
 0. **Plan/design routing** → for greenfield builds, read the `planning` mode
    first; for theming, visual style, layout, redesigns, or critiques, read
    the `design` mode. Return here for PBIR mechanics. Before authoring,

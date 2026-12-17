@@ -1,6 +1,6 @@
 ---
 name: spark-cli
-description: "Manages Fabric Spark: notebook code with %%configure, %%sql, PySpark, notebookutils, pandas/PySpark AI Functions, notebook runs, Livy sessions, failed/OOM notebook and pipeline triage, Materialized Lake View (MLV) lifecycle. Load before writing MLV SQL (Fabric-only CREATE MATERIALIZED LAKE VIEW). KQL materialized views belong to eventhouse-cli."
+description: "Manages Fabric Spark notebooks (PySpark, %%configure, %%sql, notebookutils, pandas/PySpark AI Functions), runs, Livy/OOM and pipeline triage, and Materialized Lake Views (CREATE MATERIALIZED LAKE VIEW). Use eventhouse-cli for KQL materialized views."
 ---
 
 > **Telemetry — MANDATORY.** Every `api.fabric.microsoft.com` call must carry
@@ -47,10 +47,7 @@ If a request genuinely spans modes, handle them one at a time and read each refe
 
 ### AI Functions
 
-For pandas/PySpark AI Functions or direct Fabric LLM clients, read the
-[AI Functions guide](references/ai-functions.md) and
-[shared safety and prerequisites](../../common/AI-FUNCTIONS-CORE.md).
-For Spark 4.1, also read [Runtime 2.0 setup](references/runtime-2-0-ai-functions.md).
+For a Runtime 2.0 setup question, open [Runtime 2.0 setup](references/runtime-2-0-ai-functions.md) directly; use the section for the requested DataFrame API. For API selection or implementation, start with the [AI Functions guide](references/ai-functions.md). Before live model use or when diagnosing availability, check [AI Functions safety and prerequisites](references/shared/ai-functions-prerequisites.md#prerequisites-and-availability).
 
 For AI explanation/code-only requests, these focused references replace live-mode
 procedures: return advice or code without discovery, authentication, execution or
@@ -78,17 +75,14 @@ Resolve the workspace and item first; every mode depends on it — list and filt
 
 The table below is **optional background** living in the shared `common/` docs. Open a row only when you actually need that detail. If `common/` is not present in your environment, say so in one line and continue with the mode reference — **never glob, list or search the filesystem looking for it.**
 
-**Finding workspaces and items:** see [COMMON-CLI-skill-essentials.md § Finding Workspaces and Items](../../common/COMMON-CLI-skill-essentials.md#finding-workspaces-and-items).
+**Finding workspaces and items:** use supplied IDs directly. See [Item-by-name lookup and pagination](references/shared/item-lookup.md#finding-workspaces-and-items) when needed.
 
-**Finding things fast.** The shared docs live in the plugin-root `common/` folder — from this skill's folder that is `../../common/`, never `skills/common/`. To look something up in a doc you already know, open its linked section with `view`; if you must grep, ask for the matching lines (`-n` with a few lines of context). A filename-only grep on a file you already know wastes a call.
-
-**Sign-in and REST:** see [COMMON-CLI-skill-essentials.md § Sign-in and REST](../../common/COMMON-CLI-skill-essentials.md#sign-in-and-rest).
+**Sign-in and REST:** see [Azure CLI sign-in and REST](references/shared/sign-in-and-rest.md#sign-in-and-rest) when using the CLI.
 
 Each mode reference is sized to be read in one `view` call: read it once, end to end, and do not grep or search the skill folder for details it already links.
 
 | Task | Reference | Notes |
 |---|---|---|
-| Finding Workspaces and Items in Fabric | [COMMON-CLI.md](../../common/COMMON-CLI.md#finding-workspaces-and-items-in-fabric) | Pagination and JMESPath filtering detail |
 | Fabric Topology & Key Concepts | [COMMON-CORE.md](../../common/COMMON-CORE.md#fabric-topology--key-concepts) | Item types, workspaces, capacities |
 | Environment URLs | [COMMON-CORE.md](../../common/COMMON-CORE.md#environment-urls) | Sovereign / non-public cloud hosts |
 | Authentication & Token Acquisition | [COMMON-CORE.md](../../common/COMMON-CORE.md#authentication--token-acquisition) | Wrong audience = 401; read before any auth issue |

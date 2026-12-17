@@ -70,12 +70,15 @@ $payload = ($def.definition.parts | Where-Object { $_.path -ne '.platform' }).pa
 
 #### If `getDefinition` returns `202 Accepted` (async)
 
-`az rest` surfaces only the response **body**, not headers, so on a `202` the operation URL in
-the `Location` header is not visible to `az rest` alone. This is the standard Fabric
-long-running-operation (LRO) pattern: capture `Location`, poll until `Succeeded` (honouring
-`Retry-After`), then `GET` the operation **result** and decode its parts as shown above. Use the
-reusable `fabric_lro` helper — see COMMON-CLI-recipes.md § Long-Running Operations (`../../../common/COMMON-CLI-recipes.md#long-running-operations-lro-pattern`)
-— rather than hand-rolling token capture and the poll loop here.
+1. Capture the original POST's response headers with a header-aware client (for example, `curl -D`).
+   `az rest` prints the body only. Save `Location` and `x-ms-operation-id` from the `202`.
+2. Poll `Location`, honoring `Retry-After` from the latest response, including a `429`. Stop on
+   `Failed` or timeout. HTTP `200` on a poll doesn't mean the operation succeeded; check `.status`.
+3. After `Succeeded`, `GET /v1/operations/{operationId}/result` using the saved operation ID,
+   or GET the result URL from the successful poll's `Location` header. The poll body holds the
+   operation status, not the definition. Decode `definition.parts` from the result body as above.
+
+Send the same Fabric auth and `x-ms-fabric-skill: eventschemaset-cli` on polls and the result GET.
 
 On a synchronous `200 OK`, skip this and decode the POST response directly as shown above.
 

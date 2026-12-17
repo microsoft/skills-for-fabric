@@ -8,7 +8,7 @@ Create and manage **SQL database in Fabric** items, author T-SQL DDL/DML, deploy
 
 | Topic | Reference |
 |---|---|
-| Finding Workspaces and Items in Fabric | [COMMON-CLI.md § Finding Workspaces and Items in Fabric](../../../common/COMMON-CLI.md#finding-workspaces-and-items-in-fabric) — **read first** |
+| Finding workspaces and items | [Item-by-name lookup and pagination](shared/item-lookup.md#finding-workspaces-and-items) when resolving names |
 | Authentication & token acquisition | [COMMON-CORE.md § Authentication](../../../common/COMMON-CORE.md#authentication--token-acquisition) and [COMMON-CLI.md § Authentication Recipes](../../../common/COMMON-CLI.md#authentication-recipes) |
 | SQL / TDS Data-Plane Access (sqlcmd) | [COMMON-CLI.md § SQL / TDS Data-Plane Access](../../../common/COMMON-CLI.md#sql--tds-data-plane-access) |
 | CLI Gotchas (audience, escaping, expiry) | [COMMON-CLI.md § Gotchas & Troubleshooting](../../../common/COMMON-CLI.md#gotchas--troubleshooting-cli-specific) |
@@ -35,7 +35,7 @@ For Fabric topology, capacity, OneLake, auth, control-plane REST, jobs see [COMM
 | `az` CLI | Fabric REST for endpoint discovery and database creation. | See [COMMON-CLI.md](../../../common/COMMON-CLI.md) for Azure CLI authentication and token setup. |
 | `jq` | Parse JSON from `az rest`. | See [COMMON-CLI.md](../../../common/COMMON-CLI.md) for shared CLI/tooling prerequisites. |
 
-> **Agent check** — before first operation, confirm `az account show` succeeds and `sqlcmd` is on `PATH`. The sign-in, `az rest` and `sqlcmd` essentials are in SKILL.md (Shared essentials); open [COMMON-CLI.md](../../../common/COMMON-CLI.md) only for install or CI/CD auth detail.
+> **Agent check** — for live SQL, confirm a supported `sqlcmd` client is available and use the credential path in SKILL.md (Shared essentials). Only check the Azure CLI session on a local terminal with the full CLI; do not make that check a prerequisite for the managed route.
 
 ---
 
@@ -43,7 +43,7 @@ For Fabric topology, capacity, OneLake, auth, control-plane REST, jobs see [COMM
 
 ### Discover the SQL Database TDS Endpoint
 
-For workspace/item resolution use the CRITICAL NOTES recipe; for SQL Database endpoint discovery and the `sqlcmd -S <server> -d "<database>" -G` connection use the SQL bullet in SKILL.md Shared essentials.
+For workspace/item resolution use the CRITICAL NOTES recipe; for SQL Database endpoint discovery and selecting the `sqlcmd` connection mode use the SQL bullet in SKILL.md Shared essentials.
 
 > Discover the server FQDN and database name with the SQL bullet in SKILL.md Shared essentials (`properties.serverFqdn`, `properties.databaseName`), then use them for SQLDB-specific authoring and deployment tasks.
 
@@ -110,8 +110,7 @@ For CLI-specific issues: [COMMON-CLI.md](../../../common/COMMON-CLI.md) Gotchas 
 
 - **Verify workspace has capacity before creating database** — call `GET /v1/workspaces/{id}` and check `capacityId`.
 - **Always `-d <DatabaseName>`** — FQDN alone is insufficient.
-- **Always `-G` or `--authentication-method`** — SQL auth not supported on Fabric.
-- **Confirm the CLI session first** (`az account show`; see SKILL.md Shared essentials) — `ActiveDirectoryDefault` depends on an authenticated CLI session.
+- **Use the host's TDS proxy when configured; otherwise use a supported Microsoft Entra mode** such as `-G` or `--authentication-method` for a direct connection.
 - **Specify collation at creation** — cannot be changed after the database is created.
 - **Use SqlPackage for repeatable deployments** — extract .dacpac → publish for incremental schema changes.
 - **Use `-i file.sql`** for multi-statement batches (CREATE PROCEDURE, transactions with GO separators).
@@ -141,7 +140,7 @@ For CLI-specific issues: [COMMON-CLI.md](../../../common/COMMON-CLI.md) Gotchas 
 - **`INSERT ... SELECT`** for bulk data movement within the database.
 - **BCP** for high-performance bulk import/export.
 - **Native AI functions / sp_invoke_external_rest_endpoint** for embedding generation in T-SQL.
-- **`sqlcmd (Go) -G`** over curl+token for SQL queries.
+- **`sqlcmd (Go) -G`** for direct Entra-authenticated SQL queries, not for the host's TDS proxy path.
 - **`-Q`** (non-interactive exit) for agentic use.
 - **`-i file.sql`** over `-Q "..."` for anything beyond simple one-liners.
 - **`-F vertical`** for exploration of wide tables.
@@ -156,7 +155,7 @@ For CLI-specific issues: [COMMON-CLI.md](../../../common/COMMON-CLI.md) Gotchas 
 | SqlPackage auth error | Use `Authentication=Active Directory Default` in connection string |
 | `Login failed for user` | Verify `-d` matches database display name exactly (case-sensitive) |
 | `Cannot open server` / `Login timeout expired` | Re-discover FQDN via REST API; check port 1433 / firewall |
-| `ActiveDirectoryDefault` failure | `az login` session may be expired — refresh Azure CLI authentication per `common/COMMON-CLI.md` |
+| `ActiveDirectoryDefault` failure | Check the selected client's credential configuration. Refresh the session only if using the local Azure CLI identity; report a managed-host auth failure without trying interactive sign-in. |
 | Collation error after creation | Cannot change — must recreate database with desired collation |
 | Foreign key violation on INSERT | Check referenced table has matching row; verify column types |
 | Vector insert dimension mismatch | Ensure vector literal has exactly the declared dimensions |

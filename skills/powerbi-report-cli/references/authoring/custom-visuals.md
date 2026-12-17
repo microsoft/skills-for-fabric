@@ -6,6 +6,10 @@ is registered differently in `report.json`**. This reference covers the three
 kinds, finding a visual's GUID, registering and binding each, and verifying the
 result in Power BI Desktop.
 
+> **Choosing *whether* and *which* comes first.** This file is about wiring a
+> visual you have already chosen. For the native-first ladder, consent, and
+> ranking, read `references/authoring/custom-visual-sourcing.md` first.
+
 > A `visualType` that is not backed by a matching registration renders as *"To
 > see this custom visual, add it to this report first"* — or a generic empty
 > placeholder — in Desktop, and `powerbi-report-author validate` flags it with a
@@ -45,6 +49,9 @@ own `capabilities.dataRoles` (see [Binding data](#binding-data-to-a-custom-visua
 > store, so you need only the GUID — the AppSource GUID, or the `_OrgStore`
 > package name (which carries the org GUID). No bundled package bytes and no
 > tenant blob `path` are required; Desktop resolves the org package by GUID.
+> An AppSource visual that an admin added to the org store keeps its public GUID
+> (no `_OrgStore`) and is registered like AppSource — always copy the
+> `registration` that `custom-visual describe` returns.
 
 ## Finding the GUID
 
@@ -62,18 +69,24 @@ GUIDs look like `Aquarium1442671919391` (AppSource) or
 Charticulator export). **Organizational visuals are tenant-specific:** you author
 only the GUID and its `_OrgStore`-suffixed package name. Leave the tenant blob
 `path` empty — Desktop resolves it from the tenant store by GUID on reload. The
-GUID is not inferable from local files and there is no name→GUID lookup — **the
-user must provide the org GUID** (or you copy it from a Desktop-authored instance
-of the same visual). See
+GUID is not inferable from local files: get it from the store with
+`powerbi-report-author custom-visual search --text "<name>"` (org store included,
+needs `az login`), then use the `visualType` and `registration` that
+`custom-visual describe` returns as-is — an org upload's returned GUID already
+ends in `_OrgStore`, so never append the suffix again. Or copy both from a
+Desktop-authored instance of the same visual. See
 [§2](#2-organizational-org-store-visual).
 
-> **⚠️ Never author from a name-guessed GUID.** There is no name→GUID lookup in
-> the tooling (`catalog` only covers built-in visuals). Mapping a friendly name
-> like *"Aquarium"* to `Aquarium1442671919391` is unverified recall — by a human
+> **⚠️ Never write a GUID from memory.** Built-in `catalog` has no
+> custom-visual GUIDs. Recalling one — *"Aquarium"* → `Aquarium1442671919391` —
+> is unverified, whether by a human
 > or an agent — and `validate` cannot catch a wrong GUID: an unregistered GUID is
 > only a `PBIR_VISUAL_TYPE_UNKNOWN` warning, and a *registered but wrong* GUID
 > validates clean yet renders empty or as the wrong visual in Desktop. Always
 > confirm the GUID from an authoritative source before relying on it:
+> - **`powerbi-report-author custom-visual describe <name-or-guid>`** for a store
+>   visual — reads the GUID, roles, and formatting objects from the store's
+>   published metadata with no download (needs `az login`); or
 > - **the visual's `package.json`** inside its `.pbiviz` — download the visual
 >   from AppSource, then `unzip -p MyVisual.pbiviz package.json` and read
 >   `visual.guid` (the AppSource *listing page* does not show this GUID; its URL
@@ -244,6 +257,18 @@ expressions.md § Visual Query Projection (see `expressions.md`, section `visual
 for the authoritative projection shape). A custom visual with no bound fields is
 valid but renders empty.
 
+For a store visual, `powerbi-report-author custom-visual describe <guid>` returns
+the same roles without a download, plus `required`, `minFields` and `maxFields`.
+Bind every `required` role with at least `minFields` fields and stay within
+`maxFields`: a missing required role validates clean but renders blank, and
+extra fields are silently dropped. `bindingConditions` lists the accepted
+alternatives; the binding must satisfy at least one set (`{}` accepts any). In a
+`Measure` role bind a model `Measure` or an `Aggregation` of a numeric column; a
+bare column renders empty. Set only the formatting the request needs; write each
+`formattingEnums` value with its declared type — a number as an integer literal
+(`1L`), a string as `'1'`. If a feature is still missing after one correction,
+report it.
+
 > **⚠️ `queryRef` and `nativeQueryRef` are siblings of `field`**, not properties
 > inside it. Nesting them inside `field` fails the container schema and the
 > visual silently does not render. `powerbi-report-author validate` may not
@@ -271,6 +296,16 @@ valid but renders empty.
 - **Org visuals load lazily from the tenant store.** The first reload/screenshot
   can come back blank while the tenant blob is still resolving. Wait ~15–20s and,
   if still blank, **reload a second time** before concluding it is broken.
+- **Store (AppSource) visuals can leave Desktop marked unsaved.** Reload loads
+  a new store visual as above. After it renders, `status` can report
+  `hasUnsavedChanges: true` even with no edits. Treat that like any unsaved
+  state: follow the existing rule in `references/authoring.md` — do not reload;
+  ask the user to resolve it manually. The usual manual step is to close Desktop
+  without saving and reopen the `.pbip`; saving would write Desktop's copy over
+  your edits. A store visual can stay blank ~15–20s while it downloads; capture
+  once more before calling it broken. If it still shows *"add it to this report
+  first"*, check the registration and `visualType` against
+  `custom-visual describe` before changing anything else.
 - `PBIR_VISUAL_TYPE_UNKNOWN` fires for **any** `visualType` the CLI does not
   recognize — a mistyped built-in visual, or a custom visual that is unregistered
   or registered only in a non-rendering way. For a custom visual, clear it by

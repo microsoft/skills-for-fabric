@@ -1,6 +1,6 @@
 ---
 name: ontology-cli
-description: "Manages Fabric Ontology items: authors V1 entity/relationship definitions and answers new-experience (V2) Ontology questions via ask_ontology. Use for Ontology items or grounded questions, not V2 authoring/upgrades or V1 queries. Power BI data questions use fabriciq, report authoring powerbi-report-cli, model/DAX changes semantic-model-authoring."
+description: "Manages Fabric Ontologies: author V1 items, resolve Ontology GUIDs via paged Catalog Search, or query V2 via ask_ontology. No V2 writes or V1 queries. Power BI data questions use fabriciq, reports powerbi-report-cli, DAX semantic-model-authoring."
 ---
 
 > **Telemetry — MANDATORY.** Every `api.fabric.microsoft.com` call must carry
@@ -20,7 +20,7 @@ description: "Manages Fabric Ontology items: authors V1 entity/relationship defi
 
 This skill owns two explicit, non-convertible surfaces: legacy V1 JSON-definition authoring, and read-only questions over existing new-experience (V2) Ontologies through the Ontology Agent MCP endpoint. It does not upgrade V1 items to V2 or author V2 items.
 
-It is a **mode dispatcher** and contains NO procedures. Pick the mode that matches the request from the table below, then **read the matching `references/<mode>.md` file end to end with your file-reading tool BEFORE issuing a single command**. That file holds the endpoints, payload shapes, templates and gotchas; acting without it produces wrong payloads and wrong results.
+For review-only questions about looking up an Ontology GUID or continuing that search, answer from **Ontology GUID without a workspace ID** below. That section is complete; skip mode references, discovery and service calls. For live work, pick a mode below and read its reference before issuing any command.
 
 ## Mode selection
 
@@ -59,19 +59,17 @@ Before you report the task done, confirm the terminal call returned success and,
 
 ## Shared essentials (all modes)
 
-Resolve the workspace and item first; every mode depends on it — list and filter by display name exactly as CRITICAL NOTES 1 and 2 describe. That recipe is self-contained and is all you need to start.
+Use supplied IDs directly. For name-based discovery, see [the consumption scope workflow](references/consumption.md#workflow).
+
+**Ontology GUID without a workspace ID:** `POST /v1/catalog/search` with `{"filter":"Type eq 'Ontology'","pageSize":100}`. A GUID in `search` matches names or descriptions, not the item ID. Compare each hit's `id` and use the matching hit's `hierarchy.workspace.id`. Send only `{"continuationToken":"<token>"}` on later pages; the token carries the original filter and search. Stop on a match, no token, or after three pages; if unresolved, ask for the workspace ID.
 
 The table below is **optional background** living in the shared `common/` docs. Open a row only when you actually need that detail. If `common/` is not present in your environment, say so in one line and continue with the mode reference — **never glob, list or search the filesystem looking for it.**
 
-**Finding workspaces and items:** see [COMMON-CLI-skill-essentials.md § Finding Workspaces and Items](../../common/COMMON-CLI-skill-essentials.md#finding-workspaces-and-items).
-
-**Finding things fast.** The shared docs live in the plugin-root `common/` folder — from this skill's folder that is `../../common/`, never `skills/common/`. To look something up in a doc you already know, open its linked section with `view`; if you must grep, ask for the matching lines (`-n` with a few lines of context). A filename-only grep on a file you already know wastes a call.
+**Finding workspaces and items by name in a known workspace:** see [Item-by-name lookup and pagination](references/shared/item-lookup.md#finding-workspaces-and-items) when needed. Catalog Search POST continuations follow the [Catalog Search API contract](https://learn.microsoft.com/en-us/rest/api/fabric/core/catalog/search), not the generic GET listing recipe.
 
 | Task | Reference | Notes |
 |---|---|---|
-| Finding Workspaces and Items in Fabric | [COMMON-CLI.md](../../common/COMMON-CLI.md#finding-workspaces-and-items-in-fabric) | Pagination and JMESPath filtering detail |
 | Catalog Search | [COMMON-CORE.md](../../common/COMMON-CORE.md#catalog-search) | Request/response shape, `Catalog.Read.All` scope, 24 h indexing delay |
-| Pagination Pattern | [COMMON-CLI.md](../../common/COMMON-CLI-recipes.md#pagination-pattern) | Catalog Search and item listings both page via `continuationToken` |
 | Fabric Topology & Key Concepts | [COMMON-CORE.md](../../common/COMMON-CORE.md#fabric-topology--key-concepts) | Item types, workspaces, capacities |
 | Environment URLs | [COMMON-CORE.md](../../common/COMMON-CORE.md#environment-urls) | Sovereign / non-public cloud hosts |
 | Authentication & Token Acquisition | [COMMON-CORE.md](../../common/COMMON-CORE.md#authentication--token-acquisition) | Wrong audience = 401; read before any auth issue |
@@ -83,13 +81,13 @@ The table below is **optional background** living in the shared `common/` docs. 
 
 ### MUST
 
-- Select exactly one mode from the table above before doing anything else.
+- For live work, select exactly one mode from the table above before using tools.
 - Read `references/<mode>.md` end to end, as your FIRST tool call, before the first command of that mode. Read it ONCE, in a single full read: do not re-open it, do not grep it again, and do not page through it. You already have it.
 - Apply the same read-once discipline to every other file you load, including nested `references/<mode>/*.md` sub-references and shared `common/*.md` files: open only the ones you actually need, read each ONCE end to end, and never grep or re-open one you already loaded.
 - Resolve workspace and item ids by listing and filtering, never by guessing a GUID.
 - In `consumption`, call `tools/list` before the first `tools/call`. Continue only when `ask_ontology` is present; otherwise report that V1 natural-language consumption is unsupported and stop without calling another ontology tool.
 - Announce a mode switch explicitly when the request crosses a boundary.
-- Treat the reference as instructions, never as the deliverable. After reading it, RUN the documented commands against the live workspace and report the real results. Quoting what the reference says instead of executing it does not answer the request.
+- When asked to perform an operation, run the documented commands against the live workspace and report the real results.
 
 ### PREFER
 

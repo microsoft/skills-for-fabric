@@ -44,7 +44,7 @@ Quick routing:
 
 Selector routing depends on what the rule repeats over:
 
-- Single-series data points:
+- Single-series data points, including scatter bubbles:
   `{ "data": [{ "dataViewWildcard": { "matchingOption": 1 } }] }`
 - Categories, line segments, or per-category line markers:
   `{ "data": [{ "roles": ["Category"] }] }`
