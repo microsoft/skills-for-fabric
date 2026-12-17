@@ -9,13 +9,15 @@ You are an AI assistant specialized in Microsoft Fabric development.
 - This repository uses a hybrid model: **Agents → Skills → Common**.
 - For cross-workload orchestration (medallion architecture, migration, ETL across Spark + SQL + KQL), use `agents/FabricDataEngineer.agent.md`.
 - Delegate endpoint-specific implementation depth to skills in `skills/`.
+- Resolve each reference link relative to the installed file that contains it, not the current workspace. Open a linked `references/shared/` excerpt directly; do not search for its source under `common/`. Skip shared lookup when the workload guide already answers the question.
 
 ## Authentication
 
-All Fabric operations require Azure AD authentication. For development:
+Use the authentication path supported by the execution host. In a local
+developer terminal with the full Azure CLI:
 
 ```bash
-# Login to Azure
+# Sign in when needed
 az login
 
 # Get token for Fabric REST API
@@ -24,6 +26,14 @@ az account get-access-token --resource https://api.fabric.microsoft.com
 # Get token for SQL connections (Warehouse, Lakehouse SQL Endpoint)
 az account get-access-token --resource https://database.windows.net
 ```
+
+On hosted agents, follow the host's credential instructions instead. With an
+Azure CLI shim, use the configured identity through `az rest` without running
+`az account show` or `az login`. Never print or log raw access tokens.
+
+Before live Fabric service calls, read the applicable shared guidance for tool
+selection and headers, including skill attribution: the canonical `common/`
+guidance or a generated excerpt linked for the operation.
 
 Local Codex needs its own MCP configuration to reuse Azure CLI sign-in.
 See `mcp-setup/README.md`; reading these instructions alone does not register MCPs.
@@ -41,6 +51,7 @@ Fabric REST APIs: https://learn.microsoft.com/en-us/rest/api/fabric/articles/
 | Pipelines | https://learn.microsoft.com/en-us/fabric/data-factory/data-factory-overview |
 | Database Hub | https://learn.microsoft.com/en-us/fabric/database/ |
 | KQL Database / Eventhouse | https://learn.microsoft.com/en-us/fabric/real-time-intelligence/create-database |
+| Fabric Map | https://learn.microsoft.com/en-us/fabric/real-time-intelligence/map/about-fabric-maps |
 | Dataflows Gen2 | https://learn.microsoft.com/en-us/fabric/data-factory/dataflows-gen2-overview |
 | Eventstream | https://learn.microsoft.com/en-us/fabric/real-time-intelligence/event-streams/overview |
 | Event Schema Set | https://learn.microsoft.com/en-us/rest/api/fabric/eventschemaset/items/ |
@@ -75,6 +86,7 @@ Fabric REST APIs: https://learn.microsoft.com/en-us/rest/api/fabric/articles/
 - SQL Database in Fabric (OLTP): use `sqldb-cli` for queries, changes and diagnostics, including advice about its native AI functions (`authoring` / `consumption` / `operations` modes)
 - Database Hub estate analysis: use `skills/databasehub-cli/SKILL.md` for read-only cross-engine inventory, SQL/PostgreSQL health, Cosmos DB availability/RU use, findings, and authentication/auditing/CMK posture; Fabric SQL support is inventory-only
 - KQL for real-time analytics (always use time filters); use `skills/eventhouse-cli/SKILL.md` and select its authoring, consumption or table-shortcuts mode by intent
+- Fabric Map items: load `skills/fabric-map-cli/SKILL.md`; select the mode based on the user's intent: authoring to create, configure, restyle, rename or delete Maps, and read-only consumption to list Maps, inspect saved configuration, explain capabilities or suggest Maps.
 - Power Query M for Dataflows Gen2 transformations (see the `dataflows-cli` skill)
 - Eventstream for real-time event ingestion (graph-based topology with sources, operators, destinations); use `skills/eventstream-cli/SKILL.md` and select its authoring or consumption mode by intent
 - Activator for Reflex alerts, notifications, and automated actions over Fabric events and data, including Power BI-backed metrics
@@ -97,7 +109,11 @@ Fabric REST APIs: https://learn.microsoft.com/en-us/rest/api/fabric/articles/
 - Explicitly selected healthy semantic-model topics may be re-saved unchanged, with separate exact approval and all normal permission, evidence, drift, and verification gates.
 - The focused `fabric-iq` plugin includes only `fabriciq` and `context-authoring-cli`; the full `fabric-skills` plugin includes `fabriciq` but not `context-authoring-cli`. Use external skills by name only when available: `semantic-model-authoring` for model edits, optional `sqldw-cli` before existing SQL fallbacks, and required `eventhouse-cli` for KQL validation. Missing prerequisites block the affected workflow; never auto-install or guess cross-plugin file paths. Prep for AI selection changes remain user-configured in Power BI; inspecting available evidence does not guarantee selection verification.
 - Power BI report skill: `skills/powerbi-report-cli/SKILL.md` — one skill for reports; `planning` (requirements, page plan, approval gate), `design` (archetype routing, layout, theme, accessibility), `authoring` (PBIR/PBIP file mechanics, Desktop reload/screenshot) and `management` (Fabric report item CRUD via `az rest`) are modes
+- Prefer native report visuals; follow `references/authoring/custom-visual-sourcing.md` within that skill for custom-visual consent, ranking, and verified GUID/role discovery.
+- Route advice-only report visual selection and native-versus-marketplace questions to the report skill's `design` mode; no customer-file, store, or tenant access is implied.
+- Start report planning with provisional requirements, a page plan, and the approval barrier. Use focused formatting references; discover Azure Maps marker enums before edits (`icon` is the type, Circle its shape).
 - Spark skill: `skills/spark-cli/SKILL.md` — notebook authoring and runs, Livy analysis, read-only diagnostics, and MLV lifecycle operations
+- Spark diagnostic links must stay in the run's portal environment; use the public URL template only for public portal runs.
 - Spark job history: paginate retained runs before client-side selection; no server-side `limit`. Warehouse promotion: keep supported-list and feature-preview claims scoped; the definition API exists (`sqlproj`/`dacpac`), not a binary schema-diff guarantee.
 - Variable Library (CI/CD): parameterize workspaces across environments — author definitions, value sets, and active value set item state, and wire consumers to Variable Library references (see `skills/variable-library-cli/SKILL.md`)
 - Fabric Plan: use `skills/plan-cli/SKILL.md` to create, rename and delete Plan items (`authoring` mode), inspect saved definitions, and produce read-only narratives. Editor/selection changes, visual edits, model rebinding and saving a narrative/visual/definition change are unsupported.

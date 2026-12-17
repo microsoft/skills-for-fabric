@@ -1,6 +1,6 @@
 ---
 name: dataflows-cli
-description: "Manages Fabric Dataflow Gen2 items: creation, M editing, connections, output destinations, getDefinition/updateDefinition, executeQuery, refresh history, and Gen1-to-Gen2 save-as upgrades via saveAsNativeArtifact. Use for Dataflow items or Power Query M. Pipeline JSON belongs to pipeline-migration; Spark or Warehouse transforms to their own skills."
+description: "Manages Fabric Dataflow Gen2 and Power Query M: create, getDefinition/updateDefinition, connections, destinations, executeQuery, refresh history, and Gen1 saveAsNativeArtifact upgrades. Use pipeline-migration for pipeline JSON."
 ---
 
 > **Telemetry — MANDATORY.** Every `api.fabric.microsoft.com` call must carry
@@ -51,6 +51,7 @@ Sub-references add detail to a mode reference. Read `references/<mode>.md` first
 | `authoring` | [authoring/authoring-script-templates-connection-binding-templates.md](references/authoring/authoring-script-templates-connection-binding-templates.md) | Connection Binding Templates |
 | `authoring` | [authoring/authoring-script-templates-end-to-end-smoke-test.md](references/authoring/authoring-script-templates-end-to-end-smoke-test.md) | End-to-End Smoke Test  Create + Bootstrap + Preview + Update + Refresh |
 | `authoring` | [authoring/mashup-preview-examples.md](references/authoring/mashup-preview-examples.md) | Examples; M document patterns; Preview-Driven Authoring Loop |
+| `authoring` | [Connection management](references/authoring/connection-management.md#required-permissions) | Connection permissions and a Fabric connections API `401` |
 | `authoring` | [authoring/connection-management-create-connection.md](references/authoring/connection-management-create-connection.md) | Step 1 — List Supported Connection Types; Step 2 — Create Connection (Cloud); Credential Type Schemas |
 | `authoring` | [authoring/connection-management-connection-id-format-cheat-sheet.md](references/authoring/connection-management-connection-id-format-cheat-sheet.md) | Connection ID Format Cheat Sheet; Gateways (Appendix); Troubleshooting |
 
@@ -86,20 +87,19 @@ This applies to `consumption` only. In `authoring`, `executeQuery` is an interme
 
 ## Shared essentials (all modes)
 
-Resolve the workspace and item first; every mode depends on it — list and filter by display name exactly as CRITICAL NOTES 1 and 2 describe. That recipe is self-contained and is all you need to start.
+Use supplied IDs directly. Resolve names with CRITICAL NOTES 1 and 2 only when a call needs an ID.
 
-The table below is **optional background** living in the shared `common/` docs. Open a row only when you actually need that detail. If `common/` is not present in your environment, say so in one line and continue with the mode reference — **never glob, list or search the filesystem looking for it.**
+The table below is **optional background**. Open a row only when you actually need that detail. If an optional reference is unavailable, say so in one line and continue with the mode reference — **never glob, list or search the filesystem looking for it.**
 
-**Finding workspaces and items:** see [COMMON-CLI-skill-essentials.md § Finding Workspaces and Items](../../common/COMMON-CLI-skill-essentials.md#finding-workspaces-and-items). Workspace not given: ask the user which workspace the dataflow is in, then use its item-by-name step (`type=Dataflow`). Catalog Search does not support Dataflow Gen1 or Gen2, so it can't find dataflows.
+**Finding workspaces and items:** see [Item-by-name lookup and pagination](references/shared/item-lookup.md#finding-workspaces-and-items) for details. Workspace not given for a live operation: ask which workspace contains the dataflow. Catalog Search does not support Dataflow Gen1 or Gen2.
 
-**Finding things fast.** The shared docs live in the plugin-root `common/` folder — from this skill's folder that is `../../common/`, never `skills/common/`. To look something up in a doc you already know, open its linked section with `view`; if you must grep, ask for the matching lines (`-n` with a few lines of context). A filename-only grep on a file you already know wastes a call.
+For a review-only connections API `401`, go straight to [connection permissions and audiences](references/authoring/connection-management.md#required-permissions); do not sign in or resolve a dataflow.
 
 | Task | Reference | Notes |
 |---|---|---|
-| Finding Workspaces and Items in Fabric | [COMMON-CLI.md](../../common/COMMON-CLI.md#finding-workspaces-and-items-in-fabric) | Pagination and JMESPath filtering detail |
 | Fabric Topology & Key Concepts | [COMMON-CORE.md](../../common/COMMON-CORE.md#fabric-topology--key-concepts) | Item types, workspaces, capacities |
 | Environment URLs | [COMMON-CORE.md](../../common/COMMON-CORE.md#environment-urls) | Sovereign / non-public cloud hosts |
-| Authentication & Token Acquisition | [COMMON-CORE.md](../../common/COMMON-CORE.md#authentication--token-acquisition) | Wrong audience = 401; read before any auth issue |
+| Token audiences | [Fabric REST and OneLake scopes](references/shared/fabric-token-scopes.md#token-audiences--scopes-per-workload) | Optional background on OAuth scopes; see [authentication flows and permissions](../../common/COMMON-CORE.md#authentication--token-acquisition) only for identity setup |
 | Authentication Recipes | [COMMON-CLI.md](../../common/COMMON-CLI.md#authentication-recipes) | `az login` flows and token acquisition |
 | Core Control-Plane REST APIs | [COMMON-CORE.md](../../common/COMMON-CORE.md#core-control-plane-rest-apis) | Pagination, LRO polling, rate limiting |
 | Gotchas & Troubleshooting | [COMMON-CLI.md](../../common/COMMON-CLI.md#gotchas--troubleshooting-cli-specific) | `az rest` audience, shell escaping, token expiry |
@@ -112,7 +112,7 @@ The table below is **optional background** living in the shared `common/` docs. 
 - Read `references/<mode>.md` end to end, as your FIRST tool call, before the first command of that mode. Read it ONCE, in a single full read: do not re-open it, do not grep it again, and do not page through it. You already have it.
 - Resolve workspace and item ids by listing and filtering, never by guessing a GUID.
 - Announce a mode switch explicitly when the request crosses a boundary.
-- Treat the reference as instructions, never as the deliverable. After reading it, RUN the documented commands against the live workspace and report the real results. Quoting what the reference says instead of executing it does not answer the request.
+- When asked to perform an operation, run the documented commands against the live workspace and report the real results. When asked for review only, explain without calling Fabric.
 - When a question about what Fabric supports IS the deliverable -- supported connection types, a connector's parameters, available credential types -- answer it from the endpoint the reference names rather than from the reference's own list, and name that endpoint in your answer. Whichever mode you are in: the reader cannot tell a live value from a quoted one unless you say where it came from. This is wording in the final answer, not an extra step.
 - Produce every artefact the user asked for, under the name they used. Running the right API calls is not a substitute for the requested report: if the request names a deliverable, emit it, and keep its heading even when the finding is "none" or "not applicable".
 

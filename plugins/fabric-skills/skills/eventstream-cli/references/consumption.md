@@ -13,7 +13,7 @@
 
 | Task | Reference | Notes |
 |---|---|---|
-| Finding Workspaces and Items in Fabric | [COMMON-CLI.md § Finding Workspaces and Items in Fabric](../../../common/COMMON-CLI.md#finding-workspaces-and-items-in-fabric) | Pagination and JMESPath filtering detail. The CRITICAL NOTES recipe in SKILL.md is enough to resolve workspace and item IDs; never search the filesystem for this file. |
+| Finding workspaces and items | [Item-by-name lookup and pagination](shared/item-lookup.md#finding-workspaces-and-items) | Read only when resolving names. |
 | Fabric Topology & Key Concepts | [COMMON-CORE.md § Fabric Topology & Key Concepts](../../../common/COMMON-CORE.md#fabric-topology--key-concepts) | |
 | Environment URLs | [COMMON-CORE.md § Environment URLs](../../../common/COMMON-CORE.md#environment-urls) | |
 | Authentication & Token Acquisition | [COMMON-CORE.md § Authentication & Token Acquisition](../../../common/COMMON-CORE.md#authentication--token-acquisition) | Wrong audience = 401; read before any auth issue |
@@ -69,7 +69,7 @@ az rest --method GET \
 
 ## Inspect Eventstream Topology
 
-> **Tip**: The Topology API (`GET .../eventstreams/{id}/topology`) returns runtime status, error info, and node IDs without base64 decoding. Prefer it for operational inspection (health checks, connection retrieval). Use `POST .../getDefinition` (below) when you need the full authoring-time graph structure for topology modification.
+> `GET .../eventstreams/{id}/topology` returns runtime status, error info, and node IDs as JSON; no base64 decoding is needed. For the full saved graph, `POST .../getDefinition` and base64-decode the `eventstream.json` part. Use supplied IDs for both calls.
 
 Retrieve the Eventstream definition and decode it to inspect the full graph topology.
 

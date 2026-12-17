@@ -7,13 +7,13 @@
   - [AVOID](#avoid)
 - [Examples of When to Use](#examples-of-when-to-use)
 - [Required Operating Rules](#required-operating-rules)
+- [First Response Contract](#first-response-contract)
 - [Dependency Checklist](#dependency-checklist)
 - [Round Structure](#round-structure)
   - [Round 0 — Setup and Dependency Check](#round-0--setup-and-dependency-check)
   - [Round 1 — Audience and Job](#round-1--audience-and-job)
   - [Round 2 — Model Inventory and Scope](#round-2--model-inventory-and-scope)
   - [Round 3 — Narrative and Page Plan](#round-3--narrative-and-page-plan)
-  - [Round 4 — Design Identity, Accessibility, and Delivery](#round-4--design-identity-accessibility-and-delivery)
 
 <!-- Mode reference for the `powerbi-report-cli` skill. Loaded on demand from `skills/powerbi-report-cli/SKILL.md` when the request matches the `planning` mode. -->
 
@@ -79,8 +79,8 @@ Rounds 3–4 — it does not replace it.
 ## Required Operating Rules
 
 1. **Ask one question at a time.** Use `ask_user` for each clarification.
-2. **Run 3-5 clarification rounds maximum.** Each round may have one primary
-   question and, only if absolutely necessary, one follow-up.
+2. **Use at most five clarification rounds, with no minimum.** Ask only for
+   blocking decisions; do not postpone a useful proposal until all rounds finish.
 3. **Establish the semantic-model inventory before locking the spec.** If the
    user supplies enough tables, columns, measures, and relationship context to
    bind every requested visual, treat that supplied schema as the inventory for
@@ -103,6 +103,22 @@ Rounds 3–4 — it does not replace it.
    a prior round already provides audience, page count, delivery target, scope,
    or design direction, capture it in working notes and move on. Ask only for
    genuine ambiguity or risky tradeoffs.
+
+## First Response Contract
+
+The first substantive planning reply must include a provisional requirements
+summary: audience, goal, candidate metrics, scope, model/dependencies, and
+delivery target. Distinguish confirmed facts from assumptions and unresolved
+inputs; do not invent schema, access, or business decisions.
+
+Include a proposed page plan with each page's purpose and candidate visuals,
+using conditional recommendations where inputs are missing. State the explicit
+stop-before-build checkpoint: no implementation or publishing until the user
+reviews and approves the locked spec. Then ask at most one blocking clarification.
+A model inventory followed only by a question is not a planning deliverable.
+Refine this proposal as answers arrive rather than withholding it through a
+fixed interview. Approval of provisional scope is not approval of a locked spec
+that has not yet been produced.
 
 ## Dependency Checklist
 
@@ -384,7 +400,7 @@ exploration + Comparative ranking* for a multi-domain ask, or *Single
 executive landing* for a focused ask). Recommend one based on Rounds 1–2
 and mark it `(Recommended)`.
 
-Draft page list in the answer after the user chooses:
+Refine the provisional page list in the answer after the user chooses:
 
 ```markdown
 Proposed pages:
@@ -403,50 +419,4 @@ Capture slicers and interactions:
 - Button actions needed: Back, page navigation, bookmark, drillthrough, apply/clear all slicers, Web URL, Q&A
 - Bookmarks: named saved states for narrative steps or view toggles
 
-### Round 4 — Design Identity, Accessibility, and Delivery
-
-Goal: lock the design identity, accessibility baseline, and delivery target.
-
-For the sufficient-input locked-spec fast path, use a conservative accessible
-identity, record it explicitly in the canonical contract, and defer optional
-stylistic variation to approval; do not load tone or archetype catalogs solely
-to choose among defaults. Otherwise, invoke or explicitly consult the `design`
-mode for design identity and theme direction. Design identity (tone +
-signature) is owned by the design skill — do not invent a parallel vocabulary
-here. Use the design skill's identity guidance to pick a tone+signature
-combination, then surface it to the user.
-
-Ask:
-
-> What should this report feel like?
-
-Present 2–3 concrete identity options adapted to the audience and domain from
-Rounds 1–2. Each option names a report feel and the one signature visual move
-it implies. Recommend one and mark it `(Recommended)`.
-
-If the user has brand guidelines, make one option brand-forward rather than
-picking a generic tone.
-
-Then ask delivery only if unclear:
-
-> Where should the finished report end up?
-
-Recommended choices:
-
-1. Local PBIP only first
-2. Publish to an existing Fabric workspace
-3. Create new semantic model + report in Fabric
-4. Update an existing Fabric report
-5. Build local first, decide publishing later
-
-Design defaults (these come from the design skill's gotchas + base theme;
-applied automatically unless the user overrides):
-
-- Use accessible contrast (WCAG AA minimum on every text/background pair).
-- Avoid red-on-red and low-contrast palettes.
-- Prefer Azure Map over deprecated map/filledMap visuals.
-- Add alt text to every chart.
-- Use searchable dropdown slicers for high-cardinality fields.
-- Use tile/list slicers only for short categorical fields.
-- Place detailed tables near the bottom of the page.
-- Keep report interactions predictable and consistent.
+Continue with Round 4 in `references/planning-part-02.md` before locking the spec.

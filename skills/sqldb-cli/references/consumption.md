@@ -10,7 +10,7 @@ Query **SQL database in Fabric** and its **SQL analytics endpoint** using `sqlcm
 
 | Topic | Reference |
 |---|---|
-| Finding Workspaces and Items in Fabric | [COMMON-CLI.md § Finding Workspaces and Items in Fabric](../../../common/COMMON-CLI.md#finding-workspaces-and-items-in-fabric) — **read first** |
+| Finding workspaces and items | [Item-by-name lookup and pagination](shared/item-lookup.md#finding-workspaces-and-items) when resolving names |
 | Authentication & token acquisition | [COMMON-CORE.md § Authentication](../../../common/COMMON-CORE.md#authentication--token-acquisition) and [COMMON-CLI.md § Authentication Recipes](../../../common/COMMON-CLI.md#authentication-recipes) |
 | SQL / TDS Data-Plane Access (sqlcmd) | [COMMON-CLI.md § SQL / TDS Data-Plane Access](../../../common/COMMON-CLI.md#sql--tds-data-plane-access) |
 | CLI Gotchas (audience, escaping, expiry) | [COMMON-CLI.md § Gotchas & Troubleshooting](../../../common/COMMON-CLI.md#gotchas--troubleshooting-cli-specific) |
@@ -52,7 +52,7 @@ For workspace/item resolution, endpoint discovery, and shared `sqlcmd` connectio
 
 ### Connection guidance
 
-Connect with `sqlcmd -S <server> -d "<database>" -G` (server and database from the SQL bullet in SKILL.md Shared essentials). CI/CD and other auth modes are in `common/COMMON-CLI.md`.
+Use the server, database, and host-appropriate `sqlcmd` connection mode from SKILL.md (Shared essentials). The examples below show `-G` for a direct Entra connection; for a host-configured TDS proxy, use the host's `sqlcmd` path instead.
 
 For SQLDB-specific consumption in this skill, assume the connection inputs are already known:
 - `serverFqdn`
@@ -119,8 +119,7 @@ For CLI-specific issues: [COMMON-CLI.md](../../../common/COMMON-CLI.md) Gotchas 
 
 - **Refuse all writes** — this is a read-only skill. Never run `INSERT` / `UPDATE` / `DELETE` / `MERGE` / `TRUNCATE` or any DDL (`CREATE` / `ALTER` / `DROP`). Inform the user it is read-only and route write/schema requests to [sqldb-cli authoring mode](authoring.md).
 - **Always `-d <DatabaseName>`** — FQDN alone is insufficient.
-- **Always `-G` or `--authentication-method`** — SQL auth not supported on Fabric.
-- **Confirm the CLI session first** (`az account show`; see SKILL.md Shared essentials) — Microsoft Entra / CI/CD auth detail stays in `common/COMMON-CLI.md`.
+- **Use the host's TDS proxy when configured; otherwise use a supported Microsoft Entra mode** such as `-G` or `--authentication-method` for a direct connection.
 - **Use SQL analytics endpoint for cross-database queries** — three-part naming fails on the OLTP endpoint.
 - **Respect RLS** — query as end-user identity to test row-level security policies.
 - **`SET NOCOUNT ON;`** in scripts — suppresses row-count messages that corrupt output.
@@ -138,7 +137,7 @@ For CLI-specific issues: [COMMON-CLI.md](../../../common/COMMON-CLI.md) Gotchas 
 
 ### PREFER
 
-- **`sqlcmd (Go) -G`** over curl+token for SQL queries.
+- **`sqlcmd (Go) -G`** for direct Entra-authenticated SQL queries, not for the host's TDS proxy path.
 - **`-Q`** (non-interactive exit) for agentic use.
 - **SQL analytics endpoint** for heavy aggregation and BI queries (avoids OLTP impact). Note: max 1000 tables mirrored; RLS/DDM/OLS not propagated; vector/json columns excluded.
 - **SQL database endpoint** for vector search, stored procedures, temporal queries, and any data requiring security policy enforcement.
@@ -158,7 +157,7 @@ For CLI-specific issues: [COMMON-CLI.md](../../../common/COMMON-CLI.md) Gotchas 
 | `Login failed for user` | Wrong DB name or no access | Verify `-d` matches the REST `properties.databaseName` value (see COMMON-CLI.md "Discovering Connection Parameters via REST"), and that you have permission |
 | `Cannot open server` | Wrong FQDN or network | Re-discover via REST API; check port 1433 |
 | `Login timeout expired` | Port 1433 blocked | `nc -zv <endpoint>.database.fabric.microsoft.com 1433`; check firewall/VPN |
-| `ActiveDirectoryDefault` failure | `az login` expired or wrong tenant | Re-authenticate using the Azure CLI troubleshooting/auth guidance in [COMMON-CLI.md](../../../common/COMMON-CLI.md) |
+| `ActiveDirectoryDefault` failure | Client credential unavailable, expired, or for the wrong tenant | Refresh only a local CLI session when it is the selected credential; report a managed-host auth failure without trying interactive sign-in |
 | Cross-database query fails | Using OLTP endpoint | Switch to SQL analytics endpoint for three-part naming |
 | Data appears stale in analytics endpoint | Mirroring replication lag | Wait for replication; check status via `sys.dm_change_feed_log_scan_sessions` |
 | Table missing from analytics endpoint | Table exceeds 1000-table mirror limit, or has unsupported PK type, or uses CCI/in-memory/Always Encrypted | Check `sys.dm_change_feed_errors`; see [mirroring limitations](https://learn.microsoft.com/en-us/fabric/database/sql/mirroring-limitations) |

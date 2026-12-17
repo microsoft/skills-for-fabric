@@ -29,7 +29,7 @@ The TOC is grouped by purpose. Start at **Diagnostic Workflows** when triaging a
 | Task | Reference | Notes |
 |---|---|---|
 | Tool Selection Rationale | [COMMON-CLI.md § Tool Selection Rationale](../../../common/COMMON-CLI.md#tool-selection-rationale) ||
-| Finding Workspaces and Items in Fabric | [COMMON-CLI.md § Finding Workspaces and Items in Fabric](../../../common/COMMON-CLI.md#finding-workspaces-and-items-in-fabric) | Pagination and JMESPath filtering detail. The CRITICAL NOTES recipe in SKILL.md is enough to resolve workspace and item IDs; never search the filesystem for this file. |
+| Finding workspaces and items | [Item-by-name lookup and pagination](shared/item-lookup.md#finding-workspaces-and-items) | Read only when resolving names. |
 | Authentication Recipes | [COMMON-CLI.md § Authentication Recipes](../../../common/COMMON-CLI.md#authentication-recipes) | `az login` flows and token acquisition |
 | Fabric Control-Plane API via `az rest` | [COMMON-CLI.md § Fabric Control-Plane API via az rest](../../../common/COMMON-CLI.md#fabric-control-plane-api-via-az-rest) | **Always pass `--resource https://api.fabric.microsoft.com`** or `az rest` fails |
 | Pagination Pattern | [COMMON-CLI-recipes.md § Pagination Pattern](../../../common/COMMON-CLI-recipes.md#pagination-pattern) ||
@@ -114,13 +114,13 @@ The TOC is grouped by purpose. Start at **Diagnostic Workflows** when triaging a
 - Stop at the first specific root cause. A non-empty, actionable job-instance `failureReason` is sufficient for a high-level diagnosis; use Spark Advisor only when it is absent or generic, and raw logs only when both remain inconclusive.
 - For run-history pattern requests, compare job instances, states, durations, and failure reasons. Do not fetch or decode notebook definitions unless the user asks for source-level inspection.
 - Request each documented log surface once. Do not probe alternate URL encodings or attempt gzip, deflate, ZIP, or other speculative decoding; if a log is unavailable, report that and continue with the next documented evidence source.
-- Use workspace and item discovery from [COMMON-CLI.md](../../../common/COMMON-CLI.md#finding-workspaces-and-items-in-fabric) — never hardcode IDs
+- Use supplied IDs or resolve names with the item lookup above; never hardcode IDs.
 - Check Livy session state before submitting diagnostic statements
 - Follow the [Failure Triage Workflow](operations/job-diagnostics.md#failure-triage-workflow) for systematic diagnosis
 - Always check the Spark Advisor API before reading raw logs — it often identifies the root cause immediately
 - Use monitoring APIs (no active session required) before attempting Livy-based diagnostics
 - Poll job/session status with 10–30 second intervals; timeout diagnostics after 30 minutes
-- Always include the Notebook Snapshot URL in diagnostic output — it has the longest retention and enables cell-level inspection in the Fabric UI. Build it as `https://app.powerbi.com/workloads/de-ds/sparkmonitor/{notebookId}/{livyId}?trident=1&experience=power-bi&ctid={tenantId}&tab=related` (`livyId` from the job instance's Livy session, `ctid` = tenant ID). Fill in the resolved IDs whenever you have them; show these placeholders only in offline examples or when an ID is genuinely unavailable
+- Include the Notebook Snapshot URL when available; it has the longest retention and enables cell-level inspection. For runs in the public Fabric portal, build it as `https://app.powerbi.com/workloads/de-ds/sparkmonitor/{notebookId}/{livyId}?trident=1&experience=power-bi&ctid={tenantId}&tab=related` (`livyId` from the job instance's Livy session, `ctid` = tenant ID). Fill in resolved IDs; use placeholders only in offline examples or when an ID is unavailable. For other environments, use a link provided by that environment instead of substituting the public host.
 
 ### PREFER
 

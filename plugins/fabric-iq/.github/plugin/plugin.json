@@ -2,7 +2,7 @@
   "$schema": "https://json-schema.org/draft-07/schema",
   "name": "fabric-iq",
   "description": "Microsoft Fabric data exploration and AI context authoring: semantic-model topics and Data Agent query templates",
-  "version": "0.3.25",
+  "version": "0.3.26",
   "license": "MIT",
   "repository": "https://github.com/microsoft/skills-for-fabric",
   "keywords": [

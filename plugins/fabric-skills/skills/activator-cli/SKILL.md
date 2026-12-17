@@ -84,7 +84,7 @@ Activator uses the `reflexes` collection, not the generic `items` collection: `/
 
 - Select exactly one mode from the table above before doing anything else.
 - Read `references/<mode>.md` end to end, as your FIRST tool call, before the first command of that mode. A reply that only asks a clarifying question, and issues no Fabric call, does not need it yet.
-- Pass `--resource https://api.fabric.microsoft.com` on every `az rest` call — without it the token audience is wrong and the call returns 401.
+- Make every `api.fabric.microsoft.com` call with `az rest`, passing `--resource https://api.fabric.microsoft.com` — without it the token audience is wrong and the call returns 401. Never hand-build `Invoke-RestMethod`, `Invoke-WebRequest` or `curl` requests with a separately acquired token; the shared `fabric_lro` helper is the only exception. In PowerShell, write JSON bodies to a file and pass `--body "@<file>"`; `--body '{}'` is safe inline.
 - Call `getDefinition` as a **POST** with `--body '{}'`, then Base64-decode the `ReflexEntities.json` part before inspecting it; a GET returns 405 and an omitted body can return 411.
 - Poll the `Location` header when `create`, `getDefinition` or `updateDefinition` returns 202.
 - Resolve workspace and Activator ids by listing and filtering, never by guessing a GUID.

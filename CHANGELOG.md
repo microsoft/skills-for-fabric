@@ -4,6 +4,33 @@ User-facing changes for the public Microsoft Fabric Skills release.
 
 ## [Unreleased]
 
+## [0.3.26] - 2026-12-17
+
+
+### Added
+- **`fabric-map-cli`** -- create, configure, style, inspect or delete Microsoft
+  Fabric Map items using existing Fabric data sources and connections. Supports
+  spatial feature and imagery layers, styling, filters, camera settings and
+  variable-backed data-source references. Guides user-managed data-source setup
+  and preserves unrelated settings when editing existing Maps.
+
+### Changed
+- `activator-cli` now uses `az rest` by default for Fabric REST calls, including definition reads, with the shared long-running-operation helper for operations that require polling.
+- `activator-cli` now documents that a workspace-event (Real-Time Hub) alert needs no separate subscription call: one `updateDefinition` with the subscription container, source, `SourceEvent` view and rule provisions it, and a rejected definition is fixed once or cleaned up rather than worked around.
+- **`powerbi-report-cli`** -- prefer native visuals, reuse suitable custom visuals already in a report, and request permission before introducing a new custom visual, and explicitly confirm paid or uncertified choices. With a compatible `powerbi-report-author` build that provides `custom-visual search` and `describe`, the skill can also rank organizational and public-store visuals and resolve their GUIDs, data roles, and formatting contracts.
+
+### Fixed
+- `activator-cli` now says how to read an Activator definition when `getDefinition` returns `202 Accepted`: after polling, read the operation's result from its `/result` URL, because the polling helper prints only the operation status.
+- `activator-cli`'s authoring `getDefinition` example now handles every response: it decodes a definition that `az rest` returns directly, and after `202 Accepted` it uses the definition if the retried request returns it, otherwise waits for the operation to succeed and reads the definition from the operation's `/result`, and it stops on a failure instead of decoding a status or error response.
+- `activator-cli` now prints every rule's conditions when it inspects an Activator (thresholds, windows, occurrence counts, filters, and action targets, parameters and message bindings), and its summaries report only values from the definition it just read instead of restating ones from earlier steps.
+- **`powerbi-report-cli`** -- clarify conditional-formatting selectors for scatter bubbles and treemap rectangles, explicitly configure Azure Maps icon markers for clustering, and handle custom-visual loading and Desktop unsaved state without overwriting local edits.
+- **`powerbi-report-cli`** -- recognize advice-only visual-selection questions while respecting requests not to inspect files, contact stores, or access tenant data.
+- **`powerbi-report-cli`** -- provide a useful requirements summary and proposed page plan before extended clarification, preserve approval before building, and verify Azure Maps marker types without confusing Circle icon shapes with the `icon` marker type.
+- Dataflows, Eventhouse, Event Schema Set, Eventstream, Ontology, Spark, and SQL Database link to short copies of commonly needed guidance inside their installed skill folders.
+- Event Schema Set exports now fetch the operation result after asynchronous polling, so agents decode the schema definition instead of the poll status.
+- Fabric skills use their existing workload guidance for Dataflow connection authentication, Eventhouse source-table listings, Eventstream topology, Ontology lookup, Spark Runtime 2.0 setup, and SQL Database connections rather than searching for another copy of the instructions.
+- Spark (`spark-cli`) and SQL Database (`sqldb-cli`) distinguish local Azure CLI sign-in from managed-host authentication, so agents don't try to sign in interactively on managed hosts.
+
 ## [0.3.25] - 2026-12-10
 
 

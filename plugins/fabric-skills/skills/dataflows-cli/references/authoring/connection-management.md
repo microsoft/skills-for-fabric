@@ -81,7 +81,9 @@ Additional caller requirements:
 - **Service principals creating connections** require Fabric tenant admin enablement: see [*Service principals can create workspaces, connections, and deployment pipelines*](https://learn.microsoft.com/en-us/fabric/admin/service-admin-portal-developer#service-principals-can-create-workspaces-connections-and-deployment-pipelines).
 - **Gateway connections** require the caller to have permission on the target gateway.
 
-For `az login` recipes and token audience rules, see [COMMON-CLI.md § Authentication Recipes](../../../../common/COMMON-CLI.md#authentication-recipes) and [COMMON-CORE.md § Authentication & Token Acquisition](../../../../common/COMMON-CORE.md#authentication--token-acquisition).
+**Connections API returns `401` with a OneLake token:** `/v1/connections` is on the Fabric control plane. Request `https://api.fabric.microsoft.com/.default` for this API and `https://storage.azure.com/.default` for OneLake DFS. The tokens have different audiences and are not interchangeable. The Fabric token also needs the connection permissions above.
+
+For `az login` recipes, see **Authentication Recipes** in the skill's shared reference index.
 
 ## Concept Model
 

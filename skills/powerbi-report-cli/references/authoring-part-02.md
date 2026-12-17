@@ -46,6 +46,7 @@ Use the user's intent to choose the relevant topic file(s) before editing:
 | `shape.md` (see `authoring/shape.md`) | Adding shape visuals — containers, dividers, backgrounds, reference-image matching |
 | `textbox.md` (see `authoring/textbox.md`) | Adding static or dynamic textbox visuals — paragraphs, text runs, and bound value expressions |
 | `version-control.md` (see `authoring/version-control.md`) | Git branching, committing, reverting — read when the task involves version control or safe rollback planning |
+| `custom-visual-sourcing.md` (see `authoring/custom-visual-sourcing.md`) | Deciding whether a custom visual is warranted, choosing one, and resolving its GUID and data roles |
 | `custom-visuals.md` (see `authoring/custom-visuals.md`) | Adding AppSource, organizational, or private `.pbiviz` custom visuals — GUID discovery, `report.json` registration (`publicCustomVisuals` / `OrganizationalStoreCustomVisual` `_OrgStore` package / `resourcePackages`), `CustomVisuals/` layout, data binding, freemium licensing |
 
 ### Greenfield / Design Handoff
@@ -90,6 +91,11 @@ npm install -g @microsoft/powerbi-report-authoring-cli@latest
 > **Public install channel:** use `@latest` for user environments. Exact
 > prerelease versions pinned by repository evaluation workflows are test-only
 > dependencies and must not be copied into user installation guidance.
+
+> **Offline or no-install requests:** if the user forbids network access or
+> installing tools and `powerbi-report-author` is not on `PATH`, do not run
+> `npm install`, `npx`, or any other download. Edit and check the saved PBIR
+> files directly, and tell the user that CLI validation was not run.
 
 Confirm it is on `PATH`:
 

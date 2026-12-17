@@ -26,6 +26,8 @@ selectors, expression/value encodings, and PBIR validation.
 | `formatting search <type> <regex>` | Regex search across formatting objects + VCOs | When you do not know which object a property belongs to |
 | `formatting list-vcos` | Enumerate shared visualContainerObjects | Auditing chrome/container formatting surface |
 | `formatting effective-properties <type>` | Flattened visual objects + shared VCOs | One-shot snapshot of every formatting surface for a visual |
+| `custom-visual search [--text <q>] [--limit <n>]` | Search the tenant's org store and the public marketplace live (needs `az login`); with `--text`, results are ordered by keyword matches, then ladder rank; each carries `rank`, `category`, `certified`, and `additionalPurchasesRequired` — choose by `rank`, not position | Choosing a custom visual — search by the name the user gave, or by the shape of the answer; never write a GUID from memory |
+| `custom-visual describe <id-or-guid-or-name>` | Authoritative GUID, data roles (`name`/`kind`/`required`), formatting objects, enum values (`formattingEnums`), and the `report.json` `registration` entry. Use it instead of `catalog`/`formatting`, which cover built-in types only | **Before** authoring any custom-visual `visualType` or binding — never bind from recall |
 | `expr encode --kind <t> <v> [percent]` | Generate correct PBIR value encoding | Writing formatting values |
 | `expr decode '<json>'` | Decode a PBIR expression to plain value | Inspecting existing formatted values |
 | `theme encode --kind <t> <v>` | Generate the plain-JSON value used inside a theme file | Editing theme JSON |

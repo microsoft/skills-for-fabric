@@ -3,7 +3,7 @@
 #     apm install microsoft/skills-for-fabric --skill sqldw-cli
 
 name: sqldw-cli
-version: 0.1.6
+version: 0.1.7
 description: "Manages Fabric Warehouse, Lakehouse SQL endpoints, and Mirrored Databases: DDL/DML, COPY INTO, AI Functions, read-only T-SQL, custom SQL pools, Lakehouse table health, Query Insights on failed/canceled queries, Capacity..."
 author: Microsoft Fabric
 license: MIT

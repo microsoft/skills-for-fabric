@@ -2,6 +2,7 @@
 
 ## Contents
 
+- [Round 4 — Design Identity, Accessibility, and Delivery](#round-4--design-identity-accessibility-and-delivery)
 - [Design Contract Gate](#design-contract-gate)
 - [Locked Report Spec Output](#locked-report-spec-output)
   - [`report-spec.md` template](#report-specmd-template)
@@ -14,6 +15,54 @@
 
 
 Continuation of `planning.md`. Open this file directly from the skill reference index.
+
+## Round 4 — Design Identity, Accessibility, and Delivery
+
+Goal: lock the design identity, accessibility baseline, and delivery target.
+
+For the sufficient-input locked-spec fast path, use a conservative accessible
+identity, record it explicitly in the canonical contract, and defer optional
+stylistic variation to approval; do not load tone or archetype catalogs solely
+to choose among defaults. Otherwise, invoke or explicitly consult the `design`
+mode for design identity and theme direction. Design identity (tone +
+signature) is owned by the design skill — do not invent a parallel vocabulary
+here. Use the design skill's identity guidance to pick a tone+signature
+combination, then surface it to the user.
+
+Ask:
+
+> What should this report feel like?
+
+Present 2–3 concrete identity options adapted to the audience and domain from
+Rounds 1–2. Each option names a report feel and the one signature visual move
+it implies. Recommend one and mark it `(Recommended)`.
+
+If the user has brand guidelines, make one option brand-forward rather than
+picking a generic tone.
+
+Then ask delivery only if unclear:
+
+> Where should the finished report end up?
+
+Recommended choices:
+
+1. Local PBIP only first
+2. Publish to an existing Fabric workspace
+3. Create new semantic model + report in Fabric
+4. Update an existing Fabric report
+5. Build local first, decide publishing later
+
+Design defaults (these come from the design skill's gotchas + base theme;
+applied automatically unless the user overrides):
+
+- Use accessible contrast (WCAG AA minimum on every text/background pair).
+- Avoid red-on-red and low-contrast palettes.
+- Prefer Azure Map over deprecated map/filledMap visuals.
+- Add alt text to every chart.
+- Use searchable dropdown slicers for high-cardinality fields.
+- Use tile/list slicers only for short categorical fields.
+- Place detailed tables near the bottom of the page.
+- Keep report interactions predictable and consistent.
 
 ## Design Contract Gate
 
@@ -52,8 +101,9 @@ asking for approval or invoking the `authoring` mode.
 
 ## Locked Report Spec Output
 
-After Rounds 0-4, produce one file and save it under `./_brief/` in the
-current working directory:
+Once the required decisions are resolved, produce one file and save it under
+`./_brief/` in the current working directory. Rounds 0-4 are a checklist, not a
+mandatory interview; the first-response proposal is not yet a locked spec:
 
 - `./_brief/report-spec.md` — the single source of truth for approval and
   implementation handoff.

@@ -41,7 +41,7 @@
 
 ## Connection
 
-Use the shared authentication guidance in [COMMON-CLI.md § Authentication Recipes](../../../common/COMMON-CLI.md#authentication-recipes). Resolve workspace and item IDs per [COMMON-CLI.md § Finding Workspaces and Items in Fabric](../../../common/COMMON-CLI.md#finding-workspaces-and-items-in-fabric). Examples below assume `WS_ID` and `REFLEX_ID` are already resolved.
+Resolve `WS_ID` and `REFLEX_ID` by listing with `az rest` and filtering on display name (SKILL.md CRITICAL NOTES 1 and 2); the examples below assume both are resolved. [COMMON-CLI.md § Authentication Recipes](../../../common/COMMON-CLI.md#authentication-recipes) and [§ Finding Workspaces and Items in Fabric](../../../common/COMMON-CLI.md#finding-workspaces-and-items-in-fabric) are optional background for sign-in or pagination problems — do not open them first.
 
 ---
 
@@ -97,14 +97,16 @@ az rest --method GET \
 
 ## Reading the Definition
 
-> `getDefinition` is a **POST** (not GET), requires **ReadWrite** scopes (`Reflex.ReadWrite.All` or `Item.ReadWrite.All`) even for read-only inspection, and may return **202 LRO**. Use the `fabric_lro` helper from [COMMON-CLI-recipes.md § Long-Running Operations (LRO) Pattern](../../../common/COMMON-CLI-recipes.md#long-running-operations-lro-pattern) so 202 responses can be polled via the `Location` header before decoding.
+> `getDefinition` is a **POST** (not GET) and requires **ReadWrite** scopes (`Reflex.ReadWrite.All` or `Item.ReadWrite.All`) even for read-only inspection. Call it with `az rest` as below: a `200` returns the definition directly, so do not probe status codes or headers first. A failed call also prints nothing, so if `az rest` exits non-zero, handle the error it reports instead of retrying. Only empty output from a successful call means **202 LRO**: `az rest` does not return the `Location` header, so rerun the call through the `fabric_lro` helper from [COMMON-CLI-recipes.md § Long-Running Operations (LRO) Pattern](../../../common/COMMON-CLI-recipes.md#long-running-operations-lro-pattern), which polls it. When it reports `Succeeded` it prints the operation's status, not the definition: take the operation URL from its `LRO started, polling <URL>` line, read the result with `az rest --method get --url "<URL>/result" --resource "https://api.fabric.microsoft.com"`, and decode that. `getDefinition` changes nothing, so the second request is safe.
 
 ### Decode the Full Definition
 
 ```bash
-DEFINITION=$(fabric_lro POST \
-  "https://api.fabric.microsoft.com/v1/workspaces/${WS_ID}/reflexes/${REFLEX_ID}/getDefinition" \
-  '{}')
+DEFINITION=$(az rest --method POST \
+  --url "https://api.fabric.microsoft.com/v1/workspaces/${WS_ID}/reflexes/${REFLEX_ID}/getDefinition" \
+  --resource "https://api.fabric.microsoft.com" \
+  --headers "Content-Type=application/json" \
+  --body '{}')
 
 echo "$DEFINITION" \
   | jq '.definition.parts[] | select(.path=="ReflexEntities.json") | .payload' -r \
@@ -114,10 +116,7 @@ echo "$DEFINITION" \
 ### Save Definition to File
 
 ```bash
-DEFINITION=$(fabric_lro POST \
-  "https://api.fabric.microsoft.com/v1/workspaces/${WS_ID}/reflexes/${REFLEX_ID}/getDefinition" \
-  '{}')
-
+# DEFINITION from the az rest call above
 echo "$DEFINITION" \
   | jq '.definition.parts[] | select(.path=="ReflexEntities.json") | .payload' -r \
   | base64 -d | jq . > reflex-entities.json
@@ -158,13 +157,20 @@ OBJECT_ID="<object-guid>"
 cat reflex-entities.json | jq --arg oid "$OBJECT_ID" '.[] | select(.type == "timeSeriesView-v1" and .payload.definition.type == "Attribute" and .payload.parentObject.targetUniqueIdentifier == $oid) | {name: .payload.name, id: .uniqueIdentifier}'
 ```
 
-### Inspect a Rule's Condition
+### Inspect Rule Conditions
+
+Print every rule with each step's rows and their argument values: thresholds, windows, occurrence counts, filters and action targets.
 
 ```bash
-RULE_ID="<rule-guid>"
-cat reflex-entities.json \
-  | jq --arg rid "$RULE_ID" '.[] | select(.uniqueIdentifier == $rid) | .payload.definition.instance' -r \
-  | jq '.steps[] | {step: .name, rows: [.rows[] | .kind]}'
+cat reflex-entities.json | jq -c '
+  def args: [.arguments[]? | {(.name // .kind): (if has("value") then .value
+    elif has("values") then [.values[]? | if type != "object" then . elif has("value") then .value
+      else {kind} + (args // {}) end]
+    else args end)}] | add;
+  .[] | select(.type == "timeSeriesView-v1" and .payload.definition.type == "Rule")
+  | {rule: .payload.name, shouldRun: .payload.definition.settings.shouldRun,
+     steps: [.payload.definition.instance | if type == "string" then fromjson else . end
+       | .steps[] | {step: .name, rows: [.rows[] | {kind, args: args}]}]}'
 ```
 
 ### List Actions (Fabric Item Actions)
@@ -186,6 +192,8 @@ cat reflex-entities.json | jq '{
   actions: [.[] | select(.type == "fabricItemAction-v1") | {name: .payload.name, type: .payload.fabricItem.itemType}]
 }'
 ```
+
+The summary view prints names and states only. Before you describe what a rule checks or does, print its conditions with [Inspect Rule Conditions](#inspect-rule-conditions) from the definition you just read, and state only values that output shows. Never restate a threshold, window, count, filter or target from an earlier call or from authoring it.
 
 ---
 
@@ -273,6 +281,7 @@ Call out any of these issues:
 - **Handle LRO responses** — `getDefinition` may return 202; poll the `Location` header
 - **Base64-decode** the `ReflexEntities.json` payload before inspection — it is Base64-encoded in the API response
 - **JSON-parse** the `definition.instance` field in rule entities — it is a JSON-encoded string, not a nested object
+- **Report only values the current readback printed** — print rule conditions ([Inspect Rule Conditions](#inspect-rule-conditions)) before describing them
 - **For Power BI sources, JSON-parse** both `query.queryString` and `metricDefinition` before explaining metrics, dimensions, or filters
 
 ### PREFER

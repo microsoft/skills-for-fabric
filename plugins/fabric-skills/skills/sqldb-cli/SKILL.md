@@ -1,6 +1,6 @@
 ---
 name: sqldb-cli
-description: "Explains and operates Fabric SQL databases (OLTP): T-SQL/sqlcmd, AI_GENERATE_CHUNKS/AI_GENERATE_EMBEDDINGS, temporal/vector queries, schema changes and dacpac deployment, Query Store/blocking/regressed-plan diagnosis. Use for queries, changes and diagnostics on one Fabric SQL database, incl. native AI function advice. Warehouse, lakehouse SQL endpoints and mirrored items belong to sqldw-cli."
+description: "Explains and operates Fabric SQL databases (OLTP): T-SQL/sqlcmd, AI_GENERATE_CHUNKS, AI_GENERATE_EMBEDDINGS, temporal/vector queries, dacpac, and Query Store/blocking. For Warehouse, Lakehouse SQL endpoints, or mirrored databases use sqldw-cli."
 ---
 
 > **Telemetry — MANDATORY.** Every `api.fabric.microsoft.com` call must carry
@@ -65,23 +65,20 @@ Before you report the task done, confirm the terminal call returned success and,
 
 ## Shared essentials (all modes)
 
-Resolve the workspace and item first; every mode depends on it — list and filter by display name exactly as CRITICAL NOTES 1 and 2 describe. That recipe is self-contained and is all you need to start.
+Use supplied IDs directly. Resolve names with CRITICAL NOTES 1 and 2 only when a call needs an ID.
 
 The table below is **optional background** living in the shared `common/` docs. Open a row only when you actually need that detail. If `common/` is not present in your environment, say so in one line and continue with the mode reference — **never glob, list or search the filesystem looking for it.**
 
-**Finding workspaces and items:** see [COMMON-CLI-skill-essentials.md § Finding Workspaces and Items](../../common/COMMON-CLI-skill-essentials.md#finding-workspaces-and-items).
+**Finding workspaces and items:** see [Item-by-name lookup and pagination](references/shared/item-lookup.md#finding-workspaces-and-items) when needed.
 
-**Finding things fast.** The shared docs live in the plugin-root `common/` folder — from this skill's folder that is `../../common/`, never `skills/common/`. To look something up in a doc you already know, open its linked section with `view`; if you must grep, ask for the matching lines (`-n` with a few lines of context). A filename-only grep on a file you already know wastes a call.
-
-**Sign-in and REST:** see [COMMON-CLI-skill-essentials.md § Sign-in and REST](../../common/COMMON-CLI-skill-essentials.md#sign-in-and-rest); for SQL database connections see [§ SQL Database Connection](../../common/COMMON-CLI-skill-essentials.md#sql-database-connection).
+**SQL Database connection:** `GET /v1/workspaces/{workspaceId}/sqlDatabases/{itemId}` returns `properties.serverFqdn` and `properties.databaseName`. Use those exact values with `sqlcmd -S "<serverFqdn>" -d "<databaseName>"`. With a host-configured TDS proxy, use the host's `sqlcmd` path without requesting a token. For a direct connection, use the client's supported Microsoft Entra mode (for example `-G`); `-G` does not guarantee reuse of an Azure CLI session. For a runbook or explanation, give the recipe without authenticating or connecting. Use the [sign-in and REST guidance](references/shared/sign-in-and-rest.md#sign-in-and-rest) to choose authentication for the execution host.
 
 | Task | Reference | Notes |
 |---|---|---|
-| Finding Workspaces and Items in Fabric | [COMMON-CLI.md](../../common/COMMON-CLI.md#finding-workspaces-and-items-in-fabric) | Pagination and JMESPath filtering detail |
 | Fabric Topology & Key Concepts | [COMMON-CORE.md](../../common/COMMON-CORE.md#fabric-topology--key-concepts) | Item types, workspaces, capacities |
 | Environment URLs | [COMMON-CORE.md](../../common/COMMON-CORE.md#environment-urls) | Sovereign / non-public cloud hosts |
 | Authentication & Token Acquisition | [COMMON-CORE.md](../../common/COMMON-CORE.md#authentication--token-acquisition) | Wrong audience = 401; read before any auth issue |
-| Authentication Recipes | [COMMON-CLI.md](../../common/COMMON-CLI.md#authentication-recipes) | `az login` flows and token acquisition |
+| Authentication Recipes | [COMMON-CLI.md](../../common/COMMON-CLI.md#authentication-recipes) | Local and CI/CD authentication setup |
 | Core Control-Plane REST APIs | [COMMON-CORE.md](../../common/COMMON-CORE.md#core-control-plane-rest-apis) | Pagination, LRO polling, rate limiting |
 | Gotchas & Troubleshooting | [COMMON-CLI.md](../../common/COMMON-CLI.md#gotchas--troubleshooting-cli-specific) | `az rest` audience, shell escaping, token expiry |
 
@@ -94,7 +91,7 @@ The table below is **optional background** living in the shared `common/` docs. 
 - Apply the same read-once discipline to every other file you load, including nested `references/<mode>/*.md` sub-references and shared `common/*.md` files: open only the ones you actually need, read each ONCE end to end, and never grep or re-open one you already loaded.
 - Resolve workspace and item ids by listing and filtering, never by guessing a GUID.
 - Announce a mode switch explicitly when the request crosses a boundary.
-- Treat the reference as instructions, never as the deliverable. After reading it, RUN the documented commands against the live workspace and report the real results. Quoting what the reference says instead of executing it does not answer the request.
+- When asked to perform an operation, run the documented commands against the live workspace and report the real results. Quoting what the reference says instead of executing it does not answer the request.
 
 ### PREFER
 

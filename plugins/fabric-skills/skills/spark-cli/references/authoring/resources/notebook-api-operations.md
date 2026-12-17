@@ -220,7 +220,7 @@ aggregate_exit = results["aggregate"]["exitVal"]
 | 400 | Bad Request: updateMetadata | `updateMetadata: true` sent without a `.platform` file part | Remove `updateMetadata` flag or set to `false` for content-only updates |
 | 400 | Bad Request: invalid base64 | Malformed base64 or wrong encoding | Verify with `base64 --decode` before uploading; use standard Base64 (not URL-safe) |
 | 400 | Invalid notebook format | `.ipynb` JSON is malformed | Validate JSON structure; ensure `nbformat`, `cells`, and `metadata` keys are present |
-| 401 | Unauthorized | Expired or wrong token audience | Re-run `az login`; ensure `--resource https://api.fabric.microsoft.com` is set |
+| 401 | Unauthorized | Invalid credential or wrong token audience | Ensure `--resource https://api.fabric.microsoft.com` is set. Refresh sign-in only on a local terminal using the full Azure CLI; report the auth failure on a managed host instead. |
 | 403 | Forbidden | Insufficient workspace permissions | Verify caller has Contributor or Admin role on the workspace |
 
 ---
