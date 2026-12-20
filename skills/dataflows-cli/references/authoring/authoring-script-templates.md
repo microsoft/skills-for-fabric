@@ -83,7 +83,7 @@ See [authoring-script-templates-bash-templates.md](authoring-script-templates-ba
 
 ### Bash — Trigger Refresh with LRO Polling
 
-See [authoring-script-templates-bash--trigger-refresh-with-lro-polling.md](authoring-script-templates-bash--trigger-refresh-with-lro-polling.md).
+See [bash-trigger-refresh-lro-polling.md](bash-trigger-refresh-lro-polling.md).
 
 ## PowerShell Templates
 
@@ -246,7 +246,7 @@ exit 1
 
 ## Pre-Refresh Validation Templates
 
-See [authoring-script-templates-bash--trigger-refresh-with-lro-polling.md](authoring-script-templates-bash--trigger-refresh-with-lro-polling.md): Bash — Validate All Connections in a Dataflow; PowerShell — Validate All Connections in a Dataflow; Bash — Batch Refresh with Connection Validation.
+See [bash-trigger-refresh-lro-polling.md](bash-trigger-refresh-lro-polling.md): Bash — Validate All Connections in a Dataflow; PowerShell — Validate All Connections in a Dataflow; Bash — Batch Refresh with Connection Validation.
 
 ## Connection Binding Templates
 
