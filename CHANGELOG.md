@@ -4,6 +4,15 @@ User-facing changes for the public Microsoft Fabric Skills release.
 
 ## [Unreleased]
 
+## [0.3.27] - 2026-12-20
+
+
+### Changed
+- **`fabric-skills` plugin, hosted Power BI modeling MCP server** -- the agent can now use a fixed set of 19 semantic model authoring tools on the hosted `powerbi-modeling-mcp` server, instead of every tool the service offers. Earlier releases configured this server with `"tools": ["*"]`, so every tool the service exposed, including tools added later, was available automatically. The allowed tools are `database_operations`, `model_operations`, `table_operations`, `column_operations`, `measure_operations`, `relationship_operations`, `partition_operations`, `connection_operations`, `calculation_group_operations`, `calendar_operations`, `function_operations`, `named_expression_operations`, `query_group_operations`, `user_hierarchy_operations`, `perspective_operations`, `culture_operations`, `object_translation_operations`, `security_role_operations` and `dax_query_operations`. A tool outside this list, whether the service offers it today or adds it later, is not available to the agent until a future release adds it. The `powerbi-authoring` plugin, which runs the local Power BI modeling server, still allows all of its tools, and an MCP server you registered yourself is not affected. If you rely on a tool that is no longer available, please open an issue in this repository.
+
+### Fixed
+- **`dataflows-cli`** -- shortened the file name of the Bash template that triggers a Dataflow refresh and polls the long-running operation, so the skill installs cleanly where long file paths are limited. The template's content is unchanged.
+
 ## [0.3.26] - 2026-12-17
 
 
