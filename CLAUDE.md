@@ -178,6 +178,7 @@ https://learn.microsoft.com/en-us/rest/api/fabric/articles/
   - Docs: https://learn.microsoft.com/en-us/fabric/governance/fabric-policies-overview
 
 ### Business Intelligence
+- **Lakehouse Semantic Views**: Choose the task in `skills/semantic-views-cli/SKILL.md`. Include exact expressions from local and shared definition files; say when files could not be read. Preserve file layout and edit Context definitions, never the generated model or XMLA. Only `.yaml` files publish during preview. Saving does not publish; check support and obtain approval before publishing or breaking changes. Before deletion, ask whether to remove definitions, the model, or both, and explain which reports and agents could be affected. If a required check fails, stop without deleting.
 - **Semantic Models**: DAX, XMLA, Power BI integration, TMDL
   - Docs: https://learn.microsoft.com/en-us/power-bi/connect-data/service-datasets-understand
   - Authoring and operations skill: load `skills/semantic-model-authoring/SKILL.md` before model operations, including read-only metadata discovery and inventory, single-measure edits and model user permissions; covers refresh/history and verification too; not business-data analysis. Follow its Tools section for REST API tool selection and its task workflows with scope-appropriate discovery and validation.

@@ -4,6 +4,23 @@ User-facing changes for the public Microsoft Fabric Skills release.
 
 ## [Unreleased]
 
+## [0.3.28] - 2026-12-24
+
+
+### Added
+- **`semantic-views-cli`** manages preview Fabric lakehouse Semantic Views: discover and describe definitions, create and edit YAML, publish and republish after schema changes, validate generated-model results, delete with explicit scope, and compose definitions through OneLake shortcuts. Authoring, consumption and operations share one entry point; preview availability and unverified cross-lakehouse behavior remain explicit.
+
+### Changed
+- **`semantic-views-cli`** now uses plain-language steps throughout its workflows and references, distinguishes saving from publishing and querying from correctness validation, and explains preview publication restrictions and metadata exposure before approval.
+- **`semantic-views-cli`** publishes saved Semantic Views with a single Publish request through whichever Fabric REST client your environment provides; no specific command-line tool is required. A successful publish that refers to the model by variable is reported as published, with the model still to be confirmed, rather than as a failure.
+- **`semantic-views-cli`** checks YAML definitions by reading them directly, without installing a YAML parser, and relies on publishing to confirm the syntax. Requests about a model generated from a semantic view are handled by changing the view and republishing, not by editing the model.
+
+### Fixed
+- **`semantic-views-cli`** clarifies Windows-safe listing requests and OneLake folder URL construction. Definition answers include exact saved expressions, their languages and source files rather than only calculation summaries.
+- **`semantic-views-cli`** inspects shared definitions reached through shortcuts inside views and their subfolders. Unreadable targets are reported as incomplete inspection, not empty folders, and shared expressions are included with their source locations.
+- **`semantic-views-cli`** keeps view-and-metric lookups focused on saved definitions, batches independent reads and reuses retrieved content. Follow-up answers include shared definitions before identifying missing metrics.
+- **`semantic-views-cli`** confirms whether deletion should remove definitions, the generated model, or both, warns about downstream impact, and stops when pre-delete checks fail. Views that were saved but never published can be deleted without a model, and deleting a view reused through a shortcut removes only the shortcut. Edits preserve file layout by default and explain unsupported features before offering alternatives.
+
 ## [0.3.27] - 2026-12-20
 
 

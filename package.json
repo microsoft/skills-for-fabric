@@ -1,6 +1,6 @@
 {
   "name": "@microsoft/skills-for-fabric",
-  "version": "0.3.27",
+  "version": "0.3.28",
   "description": "AI coding assistant skills for Microsoft Fabric developers and consumers",
   "repository": {
     "type": "git",
@@ -33,6 +33,7 @@
     "postinstall": "node -e \"console.log('\\n✅ Skills for Fabric installed. Use the GitHub Copilot CLI plugin marketplace, or copy the relevant skills/ folder into your AI tool configuration.\\n')\""
   },
   "devDependencies": {
+    "markdown-it": "15.1.0",
     "yaml": "2.8.3"
   }
 }
